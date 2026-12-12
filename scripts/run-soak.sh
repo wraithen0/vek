@@ -26,7 +26,7 @@
 #   live.log.gz,fuzz-*.log}
 # Exit: 0 clean, 3 crash or other fault; other codes are setup failures.
 
-set -u
+set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 1
@@ -61,7 +61,7 @@ fi
 # The runner, not the fuzzer, owns the one system-wide share of RAM.
 cgroup_kib=
 [ -r /sys/fs/cgroup/memory.max ] &&
-    cgroup_kib=$(head -n1 /sys/fs/cgroup/memory.max)
+    cgroup_kib=$(head -n1 /sys/fs/cgroup/memory.max || true)
 if [ -n "$cgroup_kib" ] && [ "$cgroup_kib" != max ]; then
     cgroup_mib=$((cgroup_kib / 1024 / 1024))
     if [ "$mem_mib" -ge "$cgroup_mib" ]; then
@@ -78,7 +78,7 @@ if [ "$mem_mib" -gt "$free_mib" ]; then
     printf 'run-soak: only %s MiB free now, the cap stays at %s MiB\n' "$free_mib" "$mem_mib"
 fi
 
-cgroup_cpu=$(head -n1 /sys/fs/cgroup/cpu.max 2>/dev/null)
+cgroup_cpu=$(head -n1 /sys/fs/cgroup/cpu.max 2>/dev/null || true)
 case $cgroup_cpu in
 *[0-9]*)
     n=$((${cgroup_cpu%% *} / 100000))
@@ -111,12 +111,18 @@ write_status() {
 }
 
 stop_unit() {
-    systemctl --user stop "$unit.service" 2>/dev/null
-    [ -n "${soak_pid:-}" ] && kill -KILL "$soak_pid" 2>/dev/null
+    # Only a run this script started has a unit to stop or a pid to signal,
+    # and cleanup never decides the run's status.
+    [ -n "${unit:-}" ] && systemctl --user stop "$unit.service" 2>/dev/null || :
+    [ -n "${soak_pid:-}" ] && kill -KILL "$soak_pid" 2>/dev/null || :
+    return 0
 }
 soak_pid=
 trap stop_unit EXIT
-trap 'echo "run-soak: interrupted" >&2; exit 130' INT TERM
+# SIGTERM goes to the launching shell as readily as a Ctrl-C, so only an
+# explicit interrupt may end the unit: deleting a session's background job
+# must not skip a day-scale run.
+trap 'echo "run-soak: interrupted" >&2; exit 130' INT HUP
 
 write_status "soak $stamp: ${hours}h, ${threads} threads, ${mem_mib} MiB, log ${log_mib} MiB, dir $run_dir"
 
@@ -149,6 +155,8 @@ max_bytes=$((room_kib * 1024 / 4))
 }
 rr_mib=$((mem_mib / 8))
 [ "$rr_mib" -lt 16 ] && rr_mib=16
+# The unit writes a relative log file under its working directory (the run
+# dir) and the fallback path writes the same name outside the unit.
 live=$live_dir/fuzzer-$stamp.log
 say "live log: $((live_bytes / 1024)) KiB in ${live_dir}"
 
@@ -203,7 +211,7 @@ if [ "$limiter" = systemd ]; then
         --property=TimeoutStopSec=60 \
         --property=StandardOutput="file:$live" \
         --property=StandardError="append:$live" \
-        sh -c "$launch" > "$run_dir/systemd-run.log" 2>&1 &
+        sh -c "$launch" > "$run_dir/systemd-run.log" 2>&1 </dev/null &
     soak_pid=$!
     # The sandbox is the condition of the run, so read it back from the
     # unit itself: a property a manager does not know is not enforced.
@@ -235,11 +243,40 @@ if [ "$limiter" = systemd ]; then
         cap_log
         sleep 5
     done
-    wait "$soak_pid" || rc=$?
+    # The unit is a service, not this script's child: a systemd-run client
+    # that died with its caller must not report the run away. Follow the
+    # unit itself, and let the fuzzer's own exit status decide.
+    while systemctl --user is-active --quiet "$unit.service"; do
+        cap_log
+        sleep 10
+    done
+    wait "$soak_pid" 2>/dev/null
+    # A systemd-run client the caller's teardown killed leaves no window,
+    # so it is collected from the unit's own file. systemd keeps a relative
+    # StandardOutput=file under the unit's working directory.
+    if [ -f "$run_dir/fuzzer-$stamp.log" ] && [ ! -f "$live" ]; then
+        mv -f "$run_dir/fuzzer-$stamp.log" "$live"
+    fi
     cap_log
-    # A unit that never started leaves no log at all.
-    [ -f "$live" ] || rc=${rc:-1}
     rm -f "$run_dir/systemd-run.log"
+    # libFuzzer's final statistics are the verdict: a unit stopped from
+    # outside, or one that never started, leaves none and cannot pass.
+    if [ ! -f "$run_dir/fuzz-0.log" ]; then
+        when=$(date -u '+%H:%M:%SZ')
+        printf '%s\n' "failed: no final statistics at $when (unit stopped or never ran)"
+        printf '%s\n' "failed: no final statistics at $when (unit stopped or never ran)" >> "$status"
+        exit 3
+    fi
+    # Only the fuzzer's own -max_total_time end is a completed run: its
+    # interrupt message means the process was stopped from outside.
+    if grep -q 'libFuzzer: run interrupted' "$run_dir/fuzz-0.log"; then
+        when=$(date -u '+%H:%M:%SZ')
+        printf '%s\n' "failed: fuzzer interrupted at $when, not a completed run"
+        printf '%s\n' "failed: fuzzer interrupted at $when, not a completed run" >> "$status"
+        rc=1
+    else
+        rc=0
+    fi
 else
     timeout -s KILL "$((seconds + 600))" sh -c "$launch" > "$live" 2>&1 &
     soak_pid=$!
@@ -260,7 +297,7 @@ esac
 # 5. Keep a crash fixable offline: the input, the log window, and a
 #    reproducer built from the same instrumented objects and its trace.
 copied=0
-for artifact in fuzz/corpus/crash-* fuzz/corpus/oom-* fuzz/corpus/timeout-*; do
+for artifact in fuzz/corpus/crash-* fuzz/corpus/oom-* fuzz/corpus/timeout-* "$run_dir"/crash-* "$run_dir"/oom-* "$run_dir"/timeout-*; do
     [ -f "$artifact" ] || continue
     copied=$((copied + 1))
     name=artifact
@@ -272,6 +309,7 @@ if [ "$copied" -gt 0 ] && "$make_bin" fuzz/build/repro > "$run_dir/repro-build.l
     rm -f "$run_dir/repro-build.log"
     n=0
     for input in "$run_dir"/artifact*.input; do
+        [ -f "$input" ] || continue
         n=$((n + 1))
         (cd "$run_dir" && "$ROOT/fuzz/build/repro" "$input") > "$run_dir/repro-$n.log" 2>&1 ||
             say "reproducer $n exited non-zero (expected for a crash)"
