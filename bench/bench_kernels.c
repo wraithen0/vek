@@ -68,9 +68,13 @@ static double cpu_freq_ghz(void)
     char line[256];
     double freq = 0.0;
     while (fgets(line, sizeof(line), f)) {
-        if (sscanf(line, "cpu mhz : %lf", &freq) == 1) {
-            freq /= 1000.0; /* convert MHz to GHz */
-            break;
+        /* /proc/cpuinfo writes "cpu MHz", not "cpu mhz". */
+        if (strncmp(line, "cpu MHz", 7) == 0 || strncmp(line, "cpu mhz", 7) == 0) {
+            char *colon = strchr(line, ':');
+            if (colon && sscanf(colon + 1, "%lf", &freq) == 1) {
+                freq /= 1000.0; /* MHz to GHz */
+                break;
+            }
         }
     }
     fclose(f);

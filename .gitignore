@@ -9,13 +9,24 @@ cmake_install.cmake
 CTestTestfile.cmake
 CMakeConfigureLog.yaml
 *.so
+libvek.so.*
+/fuzz_kernels
+/example_basic
 *.a
 *.dylib
 *.dll
 *.lib
 *.exe
-test_*
-bench_*
+/test_kernels
+/test_backends
+/test_diff
+/bench_kernels
+# libFuzzer crash reproducers and any local soak output belong in the repo
+# so a failure ships with its input; only the build tree and the soak
+# artifacts are generated, and the ABI reports are byproducts of the gate.
+/fuzz/build/
+/fuzz/soak/
+compat_reports/
 
 # Python
 __pycache__/

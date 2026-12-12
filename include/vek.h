@@ -19,9 +19,9 @@
  *
  *     vek_init();  // Optional — auto-called on first use (thread-safe)
  *
- *     float dot = vek_dot_f32(a, b, n);      // 28.0
+ *     float dot = vek_dot_f32(a, b, n);      // 25.0
  *     float l2  = vek_l2sq_f32(a, b, n);     // 1.0
- *     float cos = vek_cosine_f32(a, b, n);   // ≈ 0.997
+ *     float cos = vek_cosine_f32(a, b, n);   // ≈ 0.996
  *
  *     printf("Backend: %s\\n", vek_backend_name());
  *     return 0;
@@ -43,12 +43,28 @@
  *
  * @section overflow Overflow Limits
  *
- * | Type | Max n (all 127/255) | Max n (typical embeddings) |
- * |------|---------------------|---------------------------|
- * | int8 dot | ~133K elements | unlimited (128–4096 dims) |
- * | uint8 dot | ~66K elements | unlimited |
- * | int8 l2sq | ~266K elements | unlimited |
- * | uint8 l2sq | ~133K elements | unlimited |
+ * Worst-case term, then the largest n whose mathematical sum still fits
+ * in the 32-bit return (embedding dims 128–4096 never get there):
+ *
+ * | Kernel | Worst-case term | Exact while n ≤ |
+ * |--------|-----------------|-----------------|
+ * | int8 dot | 127·127 = 16129 | 133144. −128·−128 = 16384 holds to 131071 |
+ * | uint8 dot | 255·255 = 65025 | 66051 |
+ * | int8 l2sq | (127−(−128))² = 65025 | 33025 |
+ * | uint8 l2sq | 255² = 65025 | 66051 |
+ *
+ * Sums are accumulated in int64 and narrowed to the 32-bit return.
+ * Past these lengths the value is the low 32 bits (defined wrap).
+ * The AVX-512 VNNI bias 128·Σb is an int64 multiply.
+ *
+ * f32 dot and squared L2, finite inputs: every backend matches the
+ * scalar reference bit-for-bit when every product and every partial
+ * sum is an exact f32 (the Phase 0 sweep: n = 0..4096, integer values
+ * in [-8, 8]). A NaN in any lane, including an AVX-512 tail lane,
+ * produces a NaN. The scalar dot uses Neumaier compensation; SIMD
+ * backends are blocked FMAs and can differ from it on ill-conditioned
+ * sums. Absolute error of a blocked sum against a sequential sum is
+ * at most 4·n·ε·Σ|aᵢbᵢ| for finite inputs that do not overflow.
  *
  * @section license License
  *
@@ -60,6 +76,25 @@
 
 #include <stddef.h>
 #include <stdint.h>
+
+#define VEK_VERSION_MAJOR 1
+#define VEK_VERSION_MINOR 2
+#define VEK_VERSION_PATCH 0
+#define VEK_VERSION_HEX \
+    ((VEK_VERSION_MAJOR << 16) | (VEK_VERSION_MINOR << 8) | VEK_VERSION_PATCH)
+#define VEK_VERSION_STRING "1.2.0"
+
+#if defined(_WIN32) && defined(VEK_DLL)
+#  if defined(VEK_BUILDING)
+#    define VEK_API __declspec(dllexport)
+#  else
+#    define VEK_API __declspec(dllimport)
+#  endif
+#elif defined(VEK_BUILDING) && (defined(__GNUC__) || defined(__clang__))
+#  define VEK_API __attribute__((visibility("default")))
+#else
+#  define VEK_API
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -100,7 +135,7 @@ typedef uint16_t vek_bf16;
  * @note Safe to call from multiple threads concurrently.
  * @note After this call, @c vek_backend_name() returns the optimal backend.
  */
-int vek_init(void);
+VEK_API int vek_init(void);
 
 /**
  * @brief Get the name of the active SIMD backend.
@@ -114,7 +149,7 @@ int vek_init(void);
  * printf("Using: %s\\n", vek_backend_name());  // e.g. "avx512"
  * @endcode
  */
-const char* vek_backend_name(void);
+VEK_API const char* vek_backend_name(void);
 
 /* ======================================================================== */
 /* f32 Operations                                                           */
@@ -149,7 +184,7 @@ const char* vek_backend_name(void);
  * float result = vek_dot_f32(a, b, 3);  // 32.0
  * @endcode
  */
-float vek_dot_f32(const float *a, const float *b, size_t n);
+VEK_API float vek_dot_f32(const float *a, const float *b, size_t n);
 
 /**
  * @brief Squared L2 (Euclidean) distance between two f32 vectors.
@@ -177,7 +212,7 @@ float vek_dot_f32(const float *a, const float *b, size_t n);
  * float l2 = sqrtf(dist);              // 5.0
  * @endcode
  */
-float vek_l2sq_f32(const float *a, const float *b, size_t n);
+VEK_API float vek_l2sq_f32(const float *a, const float *b, size_t n);
 
 /**
  * @brief Cosine similarity between two f32 vectors.
@@ -208,7 +243,7 @@ float vek_l2sq_f32(const float *a, const float *b, size_t n);
  * float cos = vek_cosine_f32(a, b, 2);  // 0.0 (orthogonal)
  * @endcode
  */
-float vek_cosine_f32(const float *a, const float *b, size_t n);
+VEK_API float vek_cosine_f32(const float *a, const float *b, size_t n);
 
 /** @} */ /* end of f32 group */
 
@@ -231,7 +266,7 @@ float vek_cosine_f32(const float *a, const float *b, size_t n);
  * @param[in] n Number of elements.
  * @return The dot product as f32.
  */
-float vek_dot_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
+VEK_API float vek_dot_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
 
 /**
  * @brief Squared L2 distance between two f16 vectors.
@@ -240,7 +275,7 @@ float vek_dot_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
  * @param[in] n Number of elements.
  * @return The squared L2 distance as f32.
  */
-float vek_l2sq_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
+VEK_API float vek_l2sq_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
 
 /**
  * @brief Cosine similarity between two f16 vectors.
@@ -249,7 +284,7 @@ float vek_l2sq_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
  * @param[in] n Number of elements.
  * @return Cosine similarity as f32 in [-1.0, 1.0].
  */
-float vek_cosine_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
+VEK_API float vek_cosine_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
 
 /** @} */ /* end of f16 group */
 
@@ -272,7 +307,7 @@ float vek_cosine_f16(const vek_f16 *a, const vek_f16 *b, size_t n);
  * @param[in] n Number of elements.
  * @return The dot product as f32.
  */
-float vek_dot_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
+VEK_API float vek_dot_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
 
 /**
  * @brief Squared L2 distance between two bf16 vectors.
@@ -281,7 +316,7 @@ float vek_dot_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
  * @param[in] n Number of elements.
  * @return The squared L2 distance as f32.
  */
-float vek_l2sq_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
+VEK_API float vek_l2sq_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
 
 /**
  * @brief Cosine similarity between two bf16 vectors.
@@ -290,7 +325,7 @@ float vek_l2sq_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
  * @param[in] n Number of elements.
  * @return Cosine similarity as f32 in [-1.0, 1.0].
  */
-float vek_cosine_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
+VEK_API float vek_cosine_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
 
 /** @} */ /* end of bf16 group */
 
@@ -303,28 +338,28 @@ float vek_cosine_bf16(const vek_bf16 *a, const vek_bf16 *b, size_t n);
  * @param val Input f32 value.
  * @return f16 representation (uint16_t).
  */
-vek_f16 vek_f16_from_float(float val);
+VEK_API vek_f16 vek_f16_from_float(float val);
 
 /**
  * @brief Convert f16 to f32.
  * @param val Input f16 value.
  * @return f32 representation.
  */
-float vek_f16_to_float(vek_f16 val);
+VEK_API float vek_f16_to_float(vek_f16 val);
 
 /**
  * @brief Convert f32 to bf16 (Brain Float16).
  * @param val Input f32 value.
  * @return bf16 representation (uint16_t).
  */
-vek_bf16 vek_bf16_from_float(float val);
+VEK_API vek_bf16 vek_bf16_from_float(float val);
 
 /**
  * @brief Convert bf16 to f32.
  * @param val Input bf16 value.
  * @return f32 representation.
  */
-float vek_bf16_to_float(vek_bf16 val);
+VEK_API float vek_bf16_to_float(vek_bf16 val);
 
 /* ======================================================================== */
 /* Quantized int8/uint8 Operations                                          */
@@ -358,7 +393,7 @@ float vek_bf16_to_float(vek_bf16 val);
  * int32_t result = vek_dot_i8(a, b, 3);  // 32
  * @endcode
  */
-int32_t vek_dot_i8(const int8_t *a, const int8_t *b, size_t n);
+VEK_API int32_t vek_dot_i8(const int8_t *a, const int8_t *b, size_t n);
 
 /**
  * @brief Dot product of two uint8 vectors.
@@ -376,15 +411,15 @@ int32_t vek_dot_i8(const int8_t *a, const int8_t *b, size_t n);
  *
  * @warning For n > 66K with all-255 inputs, overflow may occur.
  */
-uint32_t vek_dot_u8(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API uint32_t vek_dot_u8(const uint8_t *a, const uint8_t *b, size_t n);
 
 /**
  * @brief Squared L2 distance between two int8 vectors.
  *
  * Computes: \f$\sum_{i=0}^{n-1} (a[i] - b[i])^2\f$
  *
- * Accumulator is int32. For max-magnitude inputs (all 127 vs all -128),
- * overflow occurs at ~266K elements.
+ * The int32 result matches the mathematical sum for n up to 33025
+ * worst-case terms (127 against -128). Past that it is the low 32 bits.
  *
  * @param[in] a First input vector (int8). Must have at least @p n elements.
  * @param[in] b Second input vector (int8). Must have at least @p n elements.
@@ -392,15 +427,15 @@ uint32_t vek_dot_u8(const uint8_t *a, const uint8_t *b, size_t n);
  *
  * @return The squared L2 distance as int32.
  */
-int32_t vek_l2sq_i8(const int8_t *a, const int8_t *b, size_t n);
+VEK_API int32_t vek_l2sq_i8(const int8_t *a, const int8_t *b, size_t n);
 
 /**
  * @brief Squared L2 distance between two uint8 vectors.
  *
  * Computes: \f$\sum_{i=0}^{n-1} (a[i] - b[i])^2\f$
  *
- * Accumulator is uint32. For max-magnitude inputs (all 255 vs all 0),
- * overflow occurs at ~133K elements.
+ * The uint32 result matches the mathematical sum for n up to 66051
+ * worst-case terms (255 against 0). Past that it is the low 32 bits.
  *
  * @param[in] a First input vector (uint8). Must have at least @p n elements.
  * @param[in] b Second input vector (uint8). Must have at least @p n elements.
@@ -408,7 +443,7 @@ int32_t vek_l2sq_i8(const int8_t *a, const int8_t *b, size_t n);
  *
  * @return The squared L2 distance as uint32.
  */
-uint32_t vek_l2sq_u8(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API uint32_t vek_l2sq_u8(const uint8_t *a, const uint8_t *b, size_t n);
 
 /**
  * @brief Cosine similarity between two int8 vectors.
@@ -424,7 +459,7 @@ uint32_t vek_l2sq_u8(const uint8_t *a, const uint8_t *b, size_t n);
  *
  * @return Cosine similarity as float in [-1.0, 1.0].
  */
-float vek_cosine_i8(const int8_t *a, const int8_t *b, size_t n);
+VEK_API float vek_cosine_i8(const int8_t *a, const int8_t *b, size_t n);
 
 /**
  * @brief Cosine similarity between two uint8 vectors.
@@ -440,7 +475,7 @@ float vek_cosine_i8(const int8_t *a, const int8_t *b, size_t n);
  *
  * @return Cosine similarity as float in [0.0, 1.0].
  */
-float vek_cosine_u8(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API float vek_cosine_u8(const uint8_t *a, const uint8_t *b, size_t n);
 
 /** @} */ /* end of quantized group */
 
@@ -482,7 +517,7 @@ float vek_cosine_u8(const uint8_t *a, const uint8_t *b, size_t n);
  * int32_t dot = vek_dot_b1(a, b, 8);  // 4
  * @endcode
  */
-int32_t vek_dot_b1(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API int32_t vek_dot_b1(const uint64_t *a, const uint64_t *b, size_t n);
 
 /**
  * @brief Hamming distance between two binary vectors.
@@ -493,11 +528,11 @@ int32_t vek_dot_b1(const uint64_t *a, const uint64_t *b, size_t n);
  *
  * @param[in] a First binary vector (array of uint64_t words).
  * @param[in] b Second binary vector (array of uint64_t words).
- * @param[in] n Number of uint64_t words. Must be > 0.
+ * @param[in] n Number of bits. Must be > 0.
  *
  * @return Number of differing bit positions.
  */
-int32_t vek_hamming_b1(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API int32_t vek_hamming_b1(const uint64_t *a, const uint64_t *b, size_t n);
 
 /**
  * @brief Cosine similarity for binary vectors.
@@ -508,17 +543,17 @@ int32_t vek_hamming_b1(const uint64_t *a, const uint64_t *b, size_t n);
  *
  * @param[in] a First binary vector (array of uint64_t words).
  * @param[in] b Second binary vector (array of uint64_t words).
- * @param[in] n Number of uint64_t words. Must be > 0.
+ * @param[in] n Number of bits. Must be > 0.
  *
  * @return Cosine similarity as float in [0.0, 1.0].
  *
  * @code
  * uint64_t a[] = {0xFF};  // 8 bits set
  * uint64_t b[] = {0xFF};  // 8 bits set
- * float cos = vek_cosine_b1(a, b, 1);  // 1.0
+ * float cos = vek_cosine_b1(a, b, 8);  // 1.0
  * @endcode
  */
-float vek_cosine_b1(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API float vek_cosine_b1(const uint64_t *a, const uint64_t *b, size_t n);
 
 /** @} */ /* end of binary group */
 
@@ -535,20 +570,20 @@ float vek_cosine_b1(const uint64_t *a, const uint64_t *b, size_t n);
  * and should not be used in production.
  */
 
-float vek_dot_f32_scalar(const float *a, const float *b, size_t n);
-float vek_l2sq_f32_scalar(const float *a, const float *b, size_t n);
-float vek_cosine_f32_scalar(const float *a, const float *b, size_t n);
+VEK_API float vek_dot_f32_scalar(const float *a, const float *b, size_t n);
+VEK_API float vek_l2sq_f32_scalar(const float *a, const float *b, size_t n);
+VEK_API float vek_cosine_f32_scalar(const float *a, const float *b, size_t n);
 
-int32_t vek_dot_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
-uint32_t vek_dot_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
-int32_t vek_l2sq_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
-uint32_t vek_l2sq_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
-float vek_cosine_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
-float vek_cosine_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API int32_t vek_dot_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
+VEK_API uint32_t vek_dot_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API int32_t vek_l2sq_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
+VEK_API uint32_t vek_l2sq_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
+VEK_API float vek_cosine_i8_scalar(const int8_t *a, const int8_t *b, size_t n);
+VEK_API float vek_cosine_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n);
 
-int32_t vek_dot_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
-int32_t vek_hamming_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
-float vek_cosine_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API int32_t vek_dot_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API int32_t vek_hamming_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
+VEK_API float vek_cosine_b1_scalar(const uint64_t *a, const uint64_t *b, size_t n);
 
 /** @} */ /* end of scalar group */
 

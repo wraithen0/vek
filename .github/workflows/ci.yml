@@ -40,6 +40,10 @@ jobs:
           make clean
           make all CC=${{ matrix.compiler }}
 
+      - name: ABI symbols
+        if: runner.os == 'Linux'
+        run: make abi-check
+
       - name: Benchmarks (Unix)
         if: runner.os != 'Windows'
         run: make bench
@@ -55,8 +59,10 @@ jobs:
           lib /nologo /OUT:libvek.lib kernels.o dispatch.o sse2.o avx2.o
           cl /nologo /W3 /O2 /Iinclude tests\test_kernels.c /Fetest_kernels.exe /link libvek.lib
           cl /nologo /W3 /O2 /Iinclude tests\test_backends.c /Fetest_backends.exe /link libvek.lib
+          cl /nologo /W3 /O2 /Iinclude tests\test_diff.c /Fetest_diff.exe /link libvek.lib
           test_kernels.exe
           test_backends.exe
+          test_diff.exe
         shell: cmd
 
       - name: Benchmarks (Windows)
@@ -67,10 +73,114 @@ jobs:
           bench_kernels.exe 5000
         shell: cmd
 
+  build-test-arm64:
+    name: ubuntu-24.04-arm / gcc
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build and Test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc
+          make clean
+          make all
+
+  abi-signatures:
+    name: ABI signatures (v1.1.0 baseline)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install build and cross toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++ make perl universal-ctags \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu elfutils
+      - name: Install ABI Dumper / Compliance Checker
+        run: |
+          set -eu
+          cache=$RUNNER_TOOL_CACHE/vek-abi-tools
+          mkdir -p "$cache"
+          if [ ! -x "$cache/abi-dumper" ]; then
+            git clone --depth 1 https://github.com/lvc/abi-dumper "$cache/abi-dumper-src"
+            git clone --depth 1 https://github.com/lvc/abi-compliance-checker "$cache/abi-compliance-checker-src"
+            install -m 755 "$cache/abi-dumper-src/abi-dumper" "$cache/abi-dumper"
+            install -m 755 "$cache/abi-compliance-checker-src/abi-compliance-checker" "$cache/abi-compliance-checker"
+          fi
+          echo "VEK_ABI_DUMPER=$cache/abi-dumper" >> "$GITHUB_ENV"
+          echo "VEK_ABI_COMPLIANCE_CHECKER=$cache/abi-compliance-checker" >> "$GITHUB_ENV"
+          echo "VEK_ABI_REQUIRE_CTAGS=1" >> "$GITHUB_ENV"
+      - name: Public API ABI vs v1.1.0
+        run: sh scripts/check-abi-signatures.sh
+
+  sanitizers:
+    name: ${{ matrix.san }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            san: asan
+          - os: ubuntu-22.04
+            san: ubsan
+          - os: ubuntu-24.04-arm
+            san: asan
+          - os: ubuntu-24.04-arm
+            san: ubsan
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install compilers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc clang
+      - name: Sanitizer build and tests
+        run: make ${{ matrix.san }}
+
+  abi-signatures:
+    name: ABI signatures
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc abi-dumper abi-compliance-checker \
+            universal-ctags gcc-aarch64-linux-gnu
+      - name: Public API compatibility
+        run: make abi-signatures
+
+  fuzz:
+    name: libFuzzer smoke (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install clang
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang
+      - name: 20s fuzz
+        run: make fuzz
+
   release:
     name: Release ${{ matrix.os }}
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build-test
+    needs:
+      - build-test
+      - build-test-arm64
+      - abi-signatures
+      - sanitizers
+      - fuzz
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:

@@ -72,17 +72,20 @@ static pthread_once_t g_init_once = PTHREAD_ONCE_INIT;
 
 /* Forward declarations for static functions */
 static void dispatch_init_scalar(void);
+#if defined(__x86_64__) || defined(_M_X64)
 static void dispatch_init_sse2(void);
 static void dispatch_init_avx2(void);
+static int cpu_has_avx2_runtime(void);
+#ifdef VEK_HAVE_AVX512
 static void dispatch_init_avx512(void);
+static int cpu_has_avx512f_runtime(void);
+static int cpu_has_avx512f_base(void);
+#endif
+#endif
 #if defined(__aarch64__) || defined(_M_ARM64)
 static void dispatch_init_neon(void);
 static int cpu_has_neon(void);
 #endif
-
-static int cpu_has_avx2_runtime(void);
-static int cpu_has_avx512f_runtime(void);
-static int cpu_has_avx512f_base(void);
 
 #ifdef VEK_HAVE_AVX512
 /* Forward declarations for AVX-512 f32 kernels (used by partial AVX-512 dispatch) */
@@ -205,9 +208,6 @@ float vek_cosine_u8_avx2(const uint8_t*, const uint8_t*, size_t);
 float vek_dot_f32_avx512(const float*, const float*, size_t);
 float vek_l2sq_f32_avx512(const float*, const float*, size_t);
 float vek_cosine_f32_avx512(const float*, const float*, size_t);
-#endif
-
-/* AVX-512 quantized (VNNI) and binary (VPOPCNTDQ) — only if compiled in */
 int32_t vek_dot_i8_avx512(const int8_t*, const int8_t*, size_t);
 uint32_t vek_dot_u8_avx512(const uint8_t*, const uint8_t*, size_t);
 int32_t vek_l2sq_i8_avx512(const int8_t*, const int8_t*, size_t);
@@ -219,7 +219,8 @@ float vek_cosine_u8_avx512(const uint8_t*, const uint8_t*, size_t);
 int32_t vek_dot_b1_avx512(const uint64_t*, const uint64_t*, size_t);
 int32_t vek_hamming_b1_avx512(const uint64_t*, const uint64_t*, size_t);
 float vek_cosine_b1_avx512(const uint64_t*, const uint64_t*, size_t);
-#endif
+#endif /* VEK_HAVE_AVX512 */
+#endif /* x86_64 */
 
 /* NEON backend (ARM64) */
 #if defined(__aarch64__) || defined(_M_ARM64)
@@ -271,6 +272,7 @@ static int cpu_has_avx2(void)
     return (ebx & (1u << 5)) != 0; /* AVX2 bit */
 }
 
+#ifdef VEK_HAVE_AVX512
 static int cpu_has_avx512f(void)
 {
     uint32_t eax, ebx, ecx, edx;
@@ -291,6 +293,7 @@ static int cpu_has_avx512vpopcntdq(void)
     cpuid(7, 0, &eax, &ebx, &ecx, &edx);
     return (ecx & (1u << 14)) != 0; /* AVX-512 VPOPCNTDQ bit */
 }
+#endif
 
 static int cpu_has_avx(void)
 {
@@ -329,6 +332,7 @@ static int cpu_has_avx2_runtime(void)
     return (xcr0 & 0x6) == 0x6; /* XMM and YMM state saved */
 }
 
+#ifdef VEK_HAVE_AVX512
 static int cpu_has_avx512f_base(void)
 {
     if (!cpu_has_osxsave()) return 0;
@@ -343,6 +347,7 @@ static int cpu_has_avx512f_runtime(void)
     if (!cpu_has_avx512f_base()) return 0;
     return cpu_has_avx512vnni() && cpu_has_avx512vpopcntdq();
 }
+#endif
 #endif /* x86_64 */
 
 #if defined(__aarch64__) || defined(_M_ARM64)
@@ -515,7 +520,7 @@ float vek_dot_f32(const float *a, const float *b, size_t n)
     if (!is_initialized()) {
         vek_init();
     }
-    return g_dispatch.dot_f32(a, b, n);
+    return g_dispatch.dot_f32(a, (const float *)b, n);
 }
 
 float vek_l2sq_f32(const float *a, const float *b, size_t n)

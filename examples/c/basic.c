@@ -6,6 +6,7 @@
 #include <vek.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 
 void print_float_array(const float *a, size_t n, const char *name) {
     printf("%s: [", name);
@@ -37,7 +38,7 @@ void print_binary_array(const uint64_t *a, size_t n_bits, const char *name) {
     for (size_t w = 0; w < n_words; w++) {
         for (int b = 63; b >= 0; b--) {
             if (w * 64 + b < n_bits) {
-                printf("%d", (a[w] >> b) & 1);
+                printf("%d", (int)((a[w] >> b) & 1));
             }
         }
         if (w + 1 < n_words) printf(" ");
@@ -62,9 +63,14 @@ int main() {
     float l2sq_f32 = vek_l2sq_f32(a_f32, b_f32, n);
     float cos_f32 = vek_cosine_f32(a_f32, b_f32, n);
 
-    printf("dot_f32   = %.6f\n", dot_f32);       // 1*0.5 + 2*1.5 + 3*2.5 + 4*3.5 = 30
-    printf("l2sq_f32  = %.6f\n", l2sq_f32);     // sum((a-b)^2)
+    printf("dot_f32   = %.6f\n", dot_f32);       /* 1*0.5 + 2*1.5 + 3*2.5 + 4*3.5 = 25 */
+    printf("l2sq_f32  = %.6f\n", l2sq_f32);     /* sum of four 0.5^2 = 1 */
     printf("cos_f32   = %.6f\n\n", cos_f32);
+    if (dot_f32 != 25.0f || l2sq_f32 != 1.0f ||
+        fabsf(cos_f32 - 25.0f / sqrtf(630.0f)) > 1e-5f) {
+        fprintf(stderr, "quick-start values are wrong\n");
+        return 1;
+    }
 
     /* ===== int8 vectors ===== */
     int8_t a_i8[] = {1, 2, 3, 4, 5, 6, 7, 8};

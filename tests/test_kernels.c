@@ -69,6 +69,13 @@ static void run_basic_tests(void)
     float a5[] = {2.0f, 3.0f, 4.0f};
     float b5[] = {5.0f, 6.0f, 7.0f};
     test_assert_eq("dot linear scaling", vek_dot_f32(a5, b5, 3), 56.0f);
+
+    /* Quick-start vectors: 1*0.5 + 2*1.5 + 3*2.5 + 4*3.5 = 25, L2 = 1. */
+    float qa[] = {1.0f, 2.0f, 3.0f, 4.0f};
+    float qb[] = {0.5f, 1.5f, 2.5f, 3.5f};
+    test_assert_eq("quickstart dot", vek_dot_f32(qa, qb, 4), 25.0f);
+    test_assert_eq("quickstart l2sq", vek_l2sq_f32(qa, qb, 4), 1.0f);
+    test_assert_eq("quickstart cosine", vek_cosine_f32(qa, qb, 4), 25.0f / sqrtf(630.0f));
 }
 
 static void run_random_tests(void)

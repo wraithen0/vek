@@ -5,8 +5,46 @@
 
 #include <immintrin.h>
 #include <stddef.h>
+#include <stdalign.h>
 #include <math.h>
 #include "vek.h"
+#include "../internal.h"
+
+static int64_t vek_hsum_epi32_x128(__m128i v)
+{
+    alignas(16) int32_t lanes[4];
+    _mm_storeu_si128((__m128i *)lanes, v);
+    return (int64_t)lanes[0] + lanes[1] + lanes[2] + lanes[3];
+}
+
+static uint64_t vek_hsum_epu32_x128(__m128i v)
+{
+    alignas(16) uint32_t lanes[4];
+    _mm_storeu_si128((__m128i *)lanes, v);
+    return (uint64_t)lanes[0] + lanes[1] + lanes[2] + lanes[3];
+}
+
+static int64_t vek_hsum_epi32_x256(__m256i v)
+{
+    __m128i lo = _mm256_castsi256_si128(v);
+    __m128i hi = _mm256_extracti128_si256(v, 1);
+    return vek_hsum_epi32_x128(_mm_add_epi32(lo, hi));
+}
+
+static uint64_t vek_hsum_epu32_x256(__m256i v)
+{
+    __m128i lo = _mm256_castsi256_si128(v);
+    __m128i hi = _mm256_extracti128_si256(v, 1);
+    return vek_hsum_epu32_x128(_mm_add_epi32(lo, hi));
+}
+
+static void vek_neumaier_add8f(float *sum, float *comp, __m256 p)
+{
+    alignas(32) float lanes[8];
+    _mm256_storeu_ps(lanes, p);
+    for (int k = 0; k < 8; k++)
+        vek_neumaier_addf(sum, comp, lanes[k]);
+}
 
 /* AVX2 dot product: sum(a[i] * b[i])
  * 4 accumulators + 4x unroll, processes 32 floats per iteration */
@@ -16,45 +54,23 @@ float vek_dot_f32_avx2(const float *a, const float *b, size_t n)
     const size_t unroll = 4;
     const size_t block = simd_width * unroll;
     size_t i = 0;
-
-    __m256 sum0 = _mm256_setzero_ps();
-    __m256 sum1 = _mm256_setzero_ps();
-    __m256 sum2 = _mm256_setzero_ps();
-    __m256 sum3 = _mm256_setzero_ps();
+    float sum = 0.0f;
+    float comp = 0.0f;
 
     for (; i + block <= n; i += block) {
-        _mm_prefetch((const char*)(a + i + 32), _MM_HINT_T0);
-        _mm_prefetch((const char*)(b + i + 32), _MM_HINT_T0);
-        __m256 a0 = _mm256_loadu_ps(a + i);
-        __m256 b0 = _mm256_loadu_ps(b + i);
-        __m256 a1 = _mm256_loadu_ps(a + i + 8);
-        __m256 b1 = _mm256_loadu_ps(b + i + 8);
-        __m256 a2 = _mm256_loadu_ps(a + i + 16);
-        __m256 b2 = _mm256_loadu_ps(b + i + 16);
-        __m256 a3 = _mm256_loadu_ps(a + i + 24);
-        __m256 b3 = _mm256_loadu_ps(b + i + 24);
-        sum0 = _mm256_fmadd_ps(a0, b0, sum0);
-        sum1 = _mm256_fmadd_ps(a1, b1, sum1);
-        sum2 = _mm256_fmadd_ps(a2, b2, sum2);
-        sum3 = _mm256_fmadd_ps(a3, b3, sum3);
+        vek_neumaier_add8f(&sum, &comp, _mm256_mul_ps(_mm256_loadu_ps(a + i), _mm256_loadu_ps(b + i)));
+        vek_neumaier_add8f(&sum, &comp, _mm256_mul_ps(_mm256_loadu_ps(a + i + 8), _mm256_loadu_ps(b + i + 8)));
+        vek_neumaier_add8f(&sum, &comp, _mm256_mul_ps(_mm256_loadu_ps(a + i + 16), _mm256_loadu_ps(b + i + 16)));
+        vek_neumaier_add8f(&sum, &comp, _mm256_mul_ps(_mm256_loadu_ps(a + i + 24), _mm256_loadu_ps(b + i + 24)));
     }
 
-    /* Reduce 4 accumulators */
-    sum0 = _mm256_add_ps(sum0, sum1);
-    sum2 = _mm256_add_ps(sum2, sum3);
-    sum0 = _mm256_add_ps(sum0, sum2);
-    __m128 hi = _mm256_extractf128_ps(sum0, 1);
-    __m128 lo = _mm256_castps256_ps128(sum0);
-    __m128 sum = _mm_add_ps(hi, lo);
-    sum = _mm_hadd_ps(sum, sum);
-    sum = _mm_hadd_ps(sum, sum);
-    float sum_scalar = _mm_cvtss_f32(sum);
+    for (; i + simd_width <= n; i += simd_width)
+        vek_neumaier_add8f(&sum, &comp, _mm256_mul_ps(_mm256_loadu_ps(a + i), _mm256_loadu_ps(b + i)));
 
-    for (; i < n; i++) {
-        sum_scalar += a[i] * b[i];
-    }
+    for (; i < n; i++)
+        vek_neumaier_addf(&sum, &comp, a[i] * b[i]);
 
-    return sum_scalar;
+    return vek_neumaier_finish(sum, comp);
 }
 
 /* AVX2 squared L2 distance: sum((a[i] - b[i])^2) */
@@ -164,7 +180,12 @@ float vek_cosine_f32_avx2(const float *a, const float *b, size_t n)
     }
 
     float denom = sqrtf(norm_a_scalar) * sqrtf(norm_b_scalar);
-    return denom == 0.0f ? 0.0f : dot_scalar / denom;
+    /* A zero vector on either side is cosine 0, as scalar/SSE2/NEON define
+     * it; testing the product of norms would return NaN when the other
+     * side has zero from underflow or overflow reaches the product. */
+    if (norm_a_scalar == 0.0f || norm_b_scalar == 0.0f)
+        return 0.0f;
+    return dot_scalar / denom;
 }
 
 /* ===== Quantized int8/uint8 variants (AVX2) ===== */
@@ -174,7 +195,8 @@ int32_t vek_dot_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 32; /* 256-bit = 32 int8 */
     size_t i = 0;
-
+    int64_t sum64 = 0;
+    size_t since_flush = 0;
     __m256i sum_vec = _mm256_setzero_si256();
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -197,22 +219,20 @@ int32_t vek_dot_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
         __m256i sum_hi = _mm256_madd_epi16(a_hi, b_hi);
         sum_vec = _mm256_add_epi32(sum_vec, sum_lo);
         sum_vec = _mm256_add_epi32(sum_vec, sum_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_epi32_x256(sum_vec);
+            sum_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum of 8x 32-bit integers */
-    __m128i sum_hi = _mm256_extracti128_si256(sum_vec, 1);
-    __m128i sum_lo = _mm256_castsi256_si128(sum_vec);
-    __m128i sum = _mm_add_epi32(sum_hi, sum_lo);
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(2, 3, 0, 1)));
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(1, 0, 3, 2)));
-    int32_t sum_scalar = _mm_cvtsi128_si32(sum);
+    sum64 += vek_hsum_epi32_x256(sum_vec);
 
-    /* Tail */
-    for (; i < n; i++) {
-        sum_scalar += (int32_t)a[i] * (int32_t)b[i];
-    }
+    for (; i < n; i++)
+        sum64 += (int64_t)a[i] * (int64_t)b[i];
 
-    return sum_scalar;
+    return vek_narrow_i64(sum64);
 }
 
 /* AVX2 uint8 dot product: zero-extend uint8→uint16, multiply uint16×uint16→uint32, sum */
@@ -220,7 +240,8 @@ uint32_t vek_dot_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 32;
     size_t i = 0;
-
+    uint64_t sum64 = 0;
+    size_t since_flush = 0;
     __m256i sum_vec = _mm256_setzero_si256();
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -243,21 +264,20 @@ uint32_t vek_dot_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
         __m256i sum_hi = _mm256_madd_epi16(a_hi, b_hi);
         sum_vec = _mm256_add_epi32(sum_vec, sum_lo);
         sum_vec = _mm256_add_epi32(sum_vec, sum_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_epu32_x256(sum_vec);
+            sum_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum of 8x 32-bit integers */
-    __m128i sum_hi = _mm256_extracti128_si256(sum_vec, 1);
-    __m128i sum_lo = _mm256_castsi256_si128(sum_vec);
-    __m128i sum = _mm_add_epi32(sum_hi, sum_lo);
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(2, 3, 0, 1)));
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t sum_scalar = (uint32_t)_mm_cvtsi128_si32(sum);
+    sum64 += vek_hsum_epu32_x256(sum_vec);
 
-    for (; i < n; i++) {
-        sum_scalar += (uint32_t)a[i] * (uint32_t)b[i];
-    }
+    for (; i < n; i++)
+        sum64 += (uint64_t)a[i] * (uint64_t)b[i];
 
-    return sum_scalar;
+    return vek_narrow_u64(sum64);
 }
 
 /* AVX2 int8 squared L2 distance */
@@ -265,7 +285,8 @@ int32_t vek_l2sq_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 32;
     size_t i = 0;
-
+    int64_t sum64 = 0;
+    size_t since_flush = 0;
     __m256i sum_vec = _mm256_setzero_si256();
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -286,22 +307,22 @@ int32_t vek_l2sq_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
 
         sum_vec = _mm256_add_epi32(sum_vec, sq_lo);
         sum_vec = _mm256_add_epi32(sum_vec, sq_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_epi32_x256(sum_vec);
+            sum_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum */
-    __m128i sum_hi = _mm256_extracti128_si256(sum_vec, 1);
-    __m128i sum_lo = _mm256_castsi256_si128(sum_vec);
-    __m128i sum = _mm_add_epi32(sum_hi, sum_lo);
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(2, 3, 0, 1)));
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(1, 0, 3, 2)));
-    int32_t sum_scalar = _mm_cvtsi128_si32(sum);
+    sum64 += vek_hsum_epi32_x256(sum_vec);
 
     for (; i < n; i++) {
         int32_t diff = (int32_t)a[i] - (int32_t)b[i];
-        sum_scalar += diff * diff;
+        sum64 += (int64_t)(diff * diff);
     }
 
-    return sum_scalar;
+    return vek_narrow_i64(sum64);
 }
 
 /* AVX2 uint8 squared L2 distance */
@@ -309,7 +330,8 @@ uint32_t vek_l2sq_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 32;
     size_t i = 0;
-
+    uint64_t sum64 = 0;
+    size_t since_flush = 0;
     __m256i sum_vec = _mm256_setzero_si256();
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -329,21 +351,22 @@ uint32_t vek_l2sq_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
 
         sum_vec = _mm256_add_epi32(sum_vec, sq_lo);
         sum_vec = _mm256_add_epi32(sum_vec, sq_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_epu32_x256(sum_vec);
+            sum_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    __m128i sum_hi = _mm256_extracti128_si256(sum_vec, 1);
-    __m128i sum_lo = _mm256_castsi256_si128(sum_vec);
-    __m128i sum = _mm_add_epi32(sum_hi, sum_lo);
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(2, 3, 0, 1)));
-    sum = _mm_add_epi32(sum, _mm_shuffle_epi32(sum, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t sum_scalar = (uint32_t)_mm_cvtsi128_si32(sum);
+    sum64 += vek_hsum_epu32_x256(sum_vec);
 
     for (; i < n; i++) {
         int32_t diff = (int32_t)a[i] - (int32_t)b[i];
-        sum_scalar += (uint32_t)(diff * diff);
+        sum64 += (uint64_t)(diff * diff);
     }
 
-    return sum_scalar;
+    return vek_narrow_u64(sum64);
 }
 
 /* AVX2 int8 cosine similarity */
@@ -351,6 +374,10 @@ float vek_cosine_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 32;
     size_t i = 0;
+    int64_t dot64 = 0;
+    int64_t norm_a64 = 0;
+    int64_t norm_b64 = 0;
+    size_t since_flush = 0;
 
     __m256i dot_vec = _mm256_setzero_si256();
     __m256i norm_a_vec = _mm256_setzero_si256();
@@ -387,47 +414,29 @@ float vek_cosine_i8_avx2(const int8_t *a, const int8_t *b, size_t n)
         __m256i sq_b_hi = _mm256_madd_epi16(b_hi, b_hi);
         norm_b_vec = _mm256_add_epi32(norm_b_vec, sq_b_lo);
         norm_b_vec = _mm256_add_epi32(norm_b_vec, sq_b_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            dot64 += vek_hsum_epi32_x256(dot_vec);
+            norm_a64 += vek_hsum_epi32_x256(norm_a_vec);
+            norm_b64 += vek_hsum_epi32_x256(norm_b_vec);
+            dot_vec = norm_a_vec = norm_b_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sums */
-    __m128i dot_hi = _mm256_extracti128_si256(dot_vec, 1);
-    __m128i dot_lo = _mm256_castsi256_si128(dot_vec);
-    __m128i dot = _mm_add_epi32(dot_hi, dot_lo);
-    dot = _mm_add_epi32(dot, _mm_shuffle_epi32(dot, _MM_SHUFFLE(2, 3, 0, 1)));
-    dot = _mm_add_epi32(dot, _mm_shuffle_epi32(dot, _MM_SHUFFLE(1, 0, 3, 2)));
-    int32_t dot_scalar = _mm_cvtsi128_si32(dot);
+    dot64 += vek_hsum_epi32_x256(dot_vec);
+    norm_a64 += vek_hsum_epi32_x256(norm_a_vec);
+    norm_b64 += vek_hsum_epi32_x256(norm_b_vec);
 
-    __m128i na_hi = _mm256_extracti128_si256(norm_a_vec, 1);
-    __m128i na_lo = _mm256_castsi256_si128(norm_a_vec);
-    __m128i na = _mm_add_epi32(na_hi, na_lo);
-    na = _mm_add_epi32(na, _mm_shuffle_epi32(na, _MM_SHUFFLE(2, 3, 0, 1)));
-    na = _mm_add_epi32(na, _mm_shuffle_epi32(na, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t norm_a_scalar = (uint32_t)_mm_cvtsi128_si32(na);
-
-    __m128i nb_hi = _mm256_extracti128_si256(norm_b_vec, 1);
-    __m128i nb_lo = _mm256_castsi256_si128(norm_b_vec);
-    __m128i nb = _mm_add_epi32(nb_hi, nb_lo);
-    nb = _mm_add_epi32(nb, _mm_shuffle_epi32(nb, _MM_SHUFFLE(2, 3, 0, 1)));
-    nb = _mm_add_epi32(nb, _mm_shuffle_epi32(nb, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t norm_b_scalar = (uint32_t)_mm_cvtsi128_si32(nb);
-
-    /* Tail */
     for (; i < n; i++) {
         int32_t ai = a[i];
         int32_t bi = b[i];
-        dot_scalar += ai * bi;
-        norm_a_scalar += (uint32_t)(ai * ai);
-        norm_b_scalar += (uint32_t)(bi * bi);
+        dot64 += (int64_t)ai * bi;
+        norm_a64 += (int64_t)ai * ai;
+        norm_b64 += (int64_t)bi * bi;
     }
 
-    float norm_a_sqrt = sqrtf((float)norm_a_scalar);
-    float norm_b_sqrt = sqrtf((float)norm_b_scalar);
-
-    if (norm_a_sqrt == 0.0f || norm_b_sqrt == 0.0f) {
-        return 0.0f;
-    }
-
-    return (float)dot_scalar / (norm_a_sqrt * norm_b_sqrt);
+    return vek_cosine_from_i64(dot64, norm_a64, norm_b64);
 }
 
 /* AVX2 uint8 cosine similarity */
@@ -435,6 +444,10 @@ float vek_cosine_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 32;
     size_t i = 0;
+    uint64_t dot64 = 0;
+    uint64_t norm_a64 = 0;
+    uint64_t norm_b64 = 0;
+    size_t since_flush = 0;
 
     __m256i dot_vec = _mm256_setzero_si256();
     __m256i norm_a_vec = _mm256_setzero_si256();
@@ -471,47 +484,29 @@ float vek_cosine_u8_avx2(const uint8_t *a, const uint8_t *b, size_t n)
         __m256i sq_b_hi = _mm256_madd_epi16(b_hi, b_hi);
         norm_b_vec = _mm256_add_epi32(norm_b_vec, sq_b_lo);
         norm_b_vec = _mm256_add_epi32(norm_b_vec, sq_b_hi);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            dot64 += vek_hsum_epu32_x256(dot_vec);
+            norm_a64 += vek_hsum_epu32_x256(norm_a_vec);
+            norm_b64 += vek_hsum_epu32_x256(norm_b_vec);
+            dot_vec = norm_a_vec = norm_b_vec = _mm256_setzero_si256();
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sums */
-    __m128i dot_hi = _mm256_extracti128_si256(dot_vec, 1);
-    __m128i dot_lo = _mm256_castsi256_si128(dot_vec);
-    __m128i dot = _mm_add_epi32(dot_hi, dot_lo);
-    dot = _mm_add_epi32(dot, _mm_shuffle_epi32(dot, _MM_SHUFFLE(2, 3, 0, 1)));
-    dot = _mm_add_epi32(dot, _mm_shuffle_epi32(dot, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t dot_scalar = (uint32_t)_mm_cvtsi128_si32(dot);
+    dot64 += vek_hsum_epu32_x256(dot_vec);
+    norm_a64 += vek_hsum_epu32_x256(norm_a_vec);
+    norm_b64 += vek_hsum_epu32_x256(norm_b_vec);
 
-    __m128i na_hi = _mm256_extracti128_si256(norm_a_vec, 1);
-    __m128i na_lo = _mm256_castsi256_si128(norm_a_vec);
-    __m128i na = _mm_add_epi32(na_hi, na_lo);
-    na = _mm_add_epi32(na, _mm_shuffle_epi32(na, _MM_SHUFFLE(2, 3, 0, 1)));
-    na = _mm_add_epi32(na, _mm_shuffle_epi32(na, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t norm_a_scalar = (uint32_t)_mm_cvtsi128_si32(na);
-
-    __m128i nb_hi = _mm256_extracti128_si256(norm_b_vec, 1);
-    __m128i nb_lo = _mm256_castsi256_si128(norm_b_vec);
-    __m128i nb = _mm_add_epi32(nb_hi, nb_lo);
-    nb = _mm_add_epi32(nb, _mm_shuffle_epi32(nb, _MM_SHUFFLE(2, 3, 0, 1)));
-    nb = _mm_add_epi32(nb, _mm_shuffle_epi32(nb, _MM_SHUFFLE(1, 0, 3, 2)));
-    uint32_t norm_b_scalar = (uint32_t)_mm_cvtsi128_si32(nb);
-
-    /* Tail */
     for (; i < n; i++) {
         uint32_t ai = a[i];
         uint32_t bi = b[i];
-        dot_scalar += ai * bi;
-        norm_a_scalar += ai * ai;
-        norm_b_scalar += bi * bi;
+        dot64 += (uint64_t)ai * bi;
+        norm_a64 += (uint64_t)ai * ai;
+        norm_b64 += (uint64_t)bi * bi;
     }
 
-    float norm_a_sqrt = sqrtf((float)norm_a_scalar);
-    float norm_b_sqrt = sqrtf((float)norm_b_scalar);
-
-    if (norm_a_sqrt == 0.0f || norm_b_sqrt == 0.0f) {
-        return 0.0f;
-    }
-
-    return (float)dot_scalar / (norm_a_sqrt * norm_b_sqrt);
+    return vek_cosine_from_u64(dot64, norm_a64, norm_b64);
 }
 /* ===== Binary (1-bit) variants - fall back to scalar for AVX2 ===== */
 /* AVX2 lacks 64-bit popcnt; use scalar fallback */

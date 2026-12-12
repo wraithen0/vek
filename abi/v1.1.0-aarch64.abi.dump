@@ -1,0 +1,2650 @@
+$VAR1 = {
+          'ABI_DUMPER_VERSION' => '1.4',
+          'ABI_DUMP_VERSION' => '3.5',
+          'Arch' => 'AARCH64',
+          'GccVersion' => '16.2.0',
+          'Headers' => {
+                         'arm_neon.h' => 1,
+                         'arm_private_neon_types.h' => 1,
+                         'auxv.h' => 1,
+                         'internal.h' => 1,
+                         'mathcalls.h' => 1,
+                         'pthread.h' => 1,
+                         'pthreadtypes.h' => 1,
+                         'stdatomic.h' => 1,
+                         'stddef.h' => 1,
+                         'stdint-intn.h' => 1,
+                         'stdint-uintn.h' => 1,
+                         'types.h' => 1,
+                         'vek.h' => 1
+                       },
+          'Language' => 'C',
+          'LibraryName' => 'libvek.so',
+          'LibraryVersion' => 'v1.1.0',
+          'MissedOffsets' => '1',
+          'MissedRegs' => '1',
+          'NameSpaces' => {},
+          'Needed' => {
+                        'libc.so.6' => 1,
+                        'libm.so.6' => 1
+                      },
+          'Sources' => {
+                         'dispatch.c' => 1,
+                         'kernels.c' => 1,
+                         'neon.c' => 1
+                       },
+          'SymbolInfo' => {
+                            '379' => {
+                                       'External' => 1,
+                                       'Header' => 'mathcalls.h',
+                                       'Line' => '180',
+                                       'Param' => {
+                                                    '0' => {
+                                                             'name' => 'p1',
+                                                             'type' => '46'
+                                                           }
+                                                  },
+                                       'Return' => '46',
+                                       'ShortName' => 'sqrtf'
+                                     },
+                            '401' => {
+                                       'External' => 1,
+                                       'Line' => '359',
+                                       'Param' => {
+                                                    '0' => {
+                                                             'name' => 'a',
+                                                             'type' => '695'
+                                                           },
+                                                    '1' => {
+                                                             'name' => 'b',
+                                                             'type' => '695'
+                                                           },
+                                                    '2' => {
+                                                             'name' => 'n',
+                                                             'type' => '60'
+                                                           }
+                                                  },
+                                       'Return' => '46',
+                                       'ShortName' => 'vek_cosine_bf16_scalar',
+                                       'Source' => 'kernels.c'
+                                     },
+                            '700' => {
+                                       'External' => 1,
+                                       'Line' => '349',
+                                       'Param' => {
+                                                    '0' => {
+                                                             'name' => 'a',
+                                                             'type' => '695'
+                                                           },
+                                                    '1' => {
+                                                             'name' => 'b',
+                                                             'type' => '695'
+                                                           },
+                                                    '2' => {
+                                                             'name' => 'n',
+                                                             'type' => '60'
+                                                           }
+                                                  },
+                                       'Return' => '46',
+                                       'ShortName' => 'vek_l2sq_bf16_scalar',
+                                       'Source' => 'kernels.c'
+                                     },
+                            '884' => {
+                                       'External' => 1,
+                                       'Line' => '329',
+                                       'Param' => {
+                                                    '0' => {
+                                                             'name' => 'a',
+                                                             'type' => '695'
+                                                           },
+                                                    '1' => {
+                                                             'name' => 'b',
+                                                             'type' => '695'
+                                                           },
+                                                    '2' => {
+                                                             'name' => 'n',
+                                                             'type' => '60'
+                                                           }
+                                                  },
+                                       'Return' => '46',
+                                       'ShortName' => 'vek_dot_bf16_scalar',
+                                       'Source' => 'kernels.c'
+                                     },
+                            '1106' => {
+                                        'External' => 1,
+                                        'Line' => '313',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_f16_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '1405' => {
+                                        'External' => 1,
+                                        'Line' => '303',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_l2sq_f16_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '1589' => {
+                                        'External' => 1,
+                                        'Line' => '283',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_dot_f16_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '1811' => {
+                                        'Line' => '261',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_b1_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '2256' => {
+                                        'Line' => '247',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_hamming_b1_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '2507' => {
+                                        'Line' => '233',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_dot_b1_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '2757' => {
+                                        'Line' => '211',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_u8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '2951' => {
+                                        'Line' => '190',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_i8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3193' => {
+                                        'Line' => '180',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_l2sq_u8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3333' => {
+                                        'Line' => '170',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_l2sq_i8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3473' => {
+                                        'Line' => '161',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_dot_u8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3588' => {
+                                        'Line' => '152',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_dot_i8_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3703' => {
+                                        'Line' => '126',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_f32_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '3984' => {
+                                        'Line' => '115',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_l2sq_f32_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4118' => {
+                                        'Line' => '92',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_dot_f32_scalar',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4288' => {
+                                        'Line' => '82',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'val',
+                                                              'type' => '362'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_bf16_to_float',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4364' => {
+                                        'Line' => '75',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'val',
+                                                              'type' => '46'
+                                                            }
+                                                   },
+                                        'Return' => '362',
+                                        'ShortName' => 'vek_bf16_from_float',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4431' => {
+                                        'Line' => '43',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'val',
+                                                              'type' => '345'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_f16_to_float',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4570' => {
+                                        'Line' => '15',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'val',
+                                                              'type' => '46'
+                                                            }
+                                                   },
+                                        'Return' => '345',
+                                        'ShortName' => 'vek_f16_from_float',
+                                        'Source' => 'kernels.c'
+                                      },
+                            '4750' => {
+                                        'Header' => 'internal.h',
+                                        'Line' => '11',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'x',
+                                                              'type' => '328'
+                                                            }
+                                                   },
+                                        'Return' => '196',
+                                        'ShortName' => 'vek_popcount64'
+                                      },
+                            '5981' => {
+                                        'Data' => 1,
+                                        'Line' => '64',
+                                        'Return' => '5731',
+                                        'ShortName' => 'g_dispatch',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '6002' => {
+                                        'Data' => 1,
+                                        'Line' => '70',
+                                        'Return' => '5121',
+                                        'ShortName' => 'g_init_once',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '6023' => {
+                                        'External' => 1,
+                                        'Line' => '567',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_b1_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6055' => {
+                                        'External' => 1,
+                                        'Line' => '525',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_hamming_b1_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6087' => {
+                                        'External' => 1,
+                                        'Line' => '482',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_dot_b1_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6119' => {
+                                        'External' => 1,
+                                        'Line' => '395',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_u8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6151' => {
+                                        'External' => 1,
+                                        'Line' => '308',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_i8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6183' => {
+                                        'External' => 1,
+                                        'Line' => '260',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_l2sq_u8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6215' => {
+                                        'External' => 1,
+                                        'Line' => '215',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_l2sq_i8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6247' => {
+                                        'External' => 1,
+                                        'Line' => '174',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_dot_u8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6279' => {
+                                        'External' => 1,
+                                        'Line' => '131',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_dot_i8_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6311' => {
+                                        'External' => 1,
+                                        'Line' => '73',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_f32_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6343' => {
+                                        'External' => 1,
+                                        'Line' => '42',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_l2sq_f32_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6375' => {
+                                        'External' => 1,
+                                        'Line' => '13',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3979'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3979'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_dot_f32_neon',
+                                        'Source' => 'neon.c'
+                                      },
+                            '6407' => {
+                                        'External' => 1,
+                                        'Header' => 'auxv.h',
+                                        'Line' => '31',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'p1',
+                                                              'type' => '72'
+                                                            }
+                                                   },
+                                        'Return' => '72',
+                                        'ShortName' => 'getauxval'
+                                      },
+                            '7005' => {
+                                        'External' => 1,
+                                        'Header' => 'pthread.h',
+                                        'Line' => '509',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'p1',
+                                                              'type' => '7033'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'p2',
+                                                              'type' => '7038'
+                                                            }
+                                                   },
+                                        'Return' => '196',
+                                        'ShortName' => 'pthread_once'
+                                      },
+                            '7044' => {
+                                        'Line' => '653',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '695'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '695'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_bf16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '7262' => {
+                                        'Line' => '645',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '695'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '695'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_l2sq_bf16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '7480' => {
+                                        'Line' => '637',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '695'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '695'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_dot_bf16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '7698' => {
+                                        'Line' => '627',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_f16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '7916' => {
+                                        'Line' => '619',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_l2sq_f16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '8134' => {
+                                        'Line' => '611',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '1400'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '1400'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_dot_f16',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '8352' => {
+                                        'Line' => '601',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_b1',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '8570' => {
+                                        'Line' => '593',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_hamming_b1',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '8788' => {
+                                        'Line' => '585',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2251'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2251'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_dot_b1',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '9006' => {
+                                        'Line' => '577',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_u8',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '9224' => {
+                                        'Line' => '569',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '46',
+                                        'ShortName' => 'vek_cosine_i8',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '9442' => {
+                                        'Line' => '561',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_l2sq_u8',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '9660' => {
+                                        'Line' => '553',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '3188'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '3188'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '263',
+                                        'ShortName' => 'vek_l2sq_i8',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '9878' => {
+                                        'Line' => '545',
+                                        'Param' => {
+                                                     '0' => {
+                                                              'name' => 'a',
+                                                              'type' => '2946'
+                                                            },
+                                                     '1' => {
+                                                              'name' => 'b',
+                                                              'type' => '2946'
+                                                            },
+                                                     '2' => {
+                                                              'name' => 'n',
+                                                              'type' => '60'
+                                                            }
+                                                   },
+                                        'Return' => '316',
+                                        'ShortName' => 'vek_dot_u8',
+                                        'Source' => 'dispatch.c'
+                                      },
+                            '10096' => {
+                                         'Line' => '537',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => 'a',
+                                                               'type' => '3188'
+                                                             },
+                                                      '1' => {
+                                                               'name' => 'b',
+                                                               'type' => '3188'
+                                                             },
+                                                      '2' => {
+                                                               'name' => 'n',
+                                                               'type' => '60'
+                                                             }
+                                                    },
+                                         'Return' => '263',
+                                         'ShortName' => 'vek_dot_i8',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '10314' => {
+                                         'Line' => '529',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => 'a',
+                                                               'type' => '3979'
+                                                             },
+                                                      '1' => {
+                                                               'name' => 'b',
+                                                               'type' => '3979'
+                                                             },
+                                                      '2' => {
+                                                               'name' => 'n',
+                                                               'type' => '60'
+                                                             }
+                                                    },
+                                         'Return' => '46',
+                                         'ShortName' => 'vek_cosine_f32',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '10532' => {
+                                         'Line' => '521',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => 'a',
+                                                               'type' => '3979'
+                                                             },
+                                                      '1' => {
+                                                               'name' => 'b',
+                                                               'type' => '3979'
+                                                             },
+                                                      '2' => {
+                                                               'name' => 'n',
+                                                               'type' => '60'
+                                                             }
+                                                    },
+                                         'Return' => '46',
+                                         'ShortName' => 'vek_l2sq_f32',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '10750' => {
+                                         'Line' => '513',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => 'a',
+                                                               'type' => '3979'
+                                                             },
+                                                      '1' => {
+                                                               'name' => 'b',
+                                                               'type' => '3979'
+                                                             },
+                                                      '2' => {
+                                                               'name' => 'n',
+                                                               'type' => '60'
+                                                             }
+                                                    },
+                                         'Return' => '46',
+                                         'ShortName' => 'vek_dot_f32',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '10968' => {
+                                         'Line' => '505',
+                                         'Return' => '5109',
+                                         'ShortName' => 'vek_backend_name',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11106' => {
+                                         'Line' => '490',
+                                         'Return' => '196',
+                                         'ShortName' => 'vek_init',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11181' => {
+                                         'Line' => '466',
+                                         'Return' => '1',
+                                         'ShortName' => 'dispatch_init_neon',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11188' => {
+                                         'Line' => '368',
+                                         'Return' => '1',
+                                         'ShortName' => 'dispatch_init_scalar',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11195' => {
+                                         'Line' => '351',
+                                         'Return' => '196',
+                                         'ShortName' => 'cpu_has_neon',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11227' => {
+                                         'Line' => '104',
+                                         'Return' => '1',
+                                         'ShortName' => 'dispatch_init',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '11433' => {
+                                         'Line' => '95',
+                                         'Return' => '196',
+                                         'ShortName' => 'is_initialized',
+                                         'Source' => 'dispatch.c'
+                                       },
+                            '28508' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '17470',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11927'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11927'
+                                                             }
+                                                    },
+                                         'Return' => '11927',
+                                         'ShortName' => 'vpadd_u32'
+                                       },
+                            '28548' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '17449',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11789'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11789'
+                                                             }
+                                                    },
+                                         'Return' => '11789',
+                                         'ShortName' => 'vpadd_s32'
+                                       },
+                            '28588' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '17414',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11824'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11824'
+                                                             }
+                                                    },
+                                         'Return' => '11824',
+                                         'ShortName' => 'vpadd_f32'
+                                       },
+                            '28628' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '12595',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '2251'
+                                                             }
+                                                    },
+                                         'Return' => '12165',
+                                         'ShortName' => 'vld1q_u64'
+                                       },
+                            '28656' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '12360',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '2946'
+                                                             }
+                                                    },
+                                         'Return' => '12081',
+                                         'ShortName' => 'vld1q_u8'
+                                       },
+                            '28684' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '12332',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '3188'
+                                                             }
+                                                    },
+                                         'Return' => '11962',
+                                         'ShortName' => 'vld1q_s8'
+                                       },
+                            '28712' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '12294',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '28740'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vld1q_f32'
+                                       },
+                            '28745' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '11637',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12046'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12046'
+                                                             },
+                                                      '2' => {
+                                                               'name' => '__c',
+                                                               'type' => '12046'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vfmaq_f32'
+                                       },
+                            '28797' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '10648',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '316'
+                                                             }
+                                                    },
+                                         'Return' => '12137',
+                                         'ShortName' => 'vdupq_n_u32'
+                                       },
+                            '28825' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '10619',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '263'
+                                                             }
+                                                    },
+                                         'Return' => '12018',
+                                         'ShortName' => 'vdupq_n_s32'
+                                       },
+                            '28853' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '10568',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12200'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vdupq_n_f32'
+                                       },
+                            '28881' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '9223',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12081'
+                                                             }
+                                                    },
+                                         'Return' => '12081',
+                                         'ShortName' => 'vcntq_u8'
+                                       },
+                            '28909' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4983',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12109'
+                                                             }
+                                                    },
+                                         'Return' => '12137',
+                                         'ShortName' => 'vpaddlq_u16'
+                                       },
+                            '28937' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4976',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12081'
+                                                             }
+                                                    },
+                                         'Return' => '12109',
+                                         'ShortName' => 'vpaddlq_u8'
+                                       },
+                            '28965' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4815',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11899'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11899'
+                                                             }
+                                                    },
+                                         'Return' => '12137',
+                                         'ShortName' => 'vmull_u16'
+                                       },
+                            '29005' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4794',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11761'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11761'
+                                                             }
+                                                    },
+                                         'Return' => '12018',
+                                         'ShortName' => 'vmull_s16'
+                                       },
+                            '29045' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4416',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11871'
+                                                             }
+                                                    },
+                                         'Return' => '12109',
+                                         'ShortName' => 'vmovl_u8'
+                                       },
+                            '29073' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '4395',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11733'
+                                                             }
+                                                    },
+                                         'Return' => '11990',
+                                         'ShortName' => 'vmovl_s8'
+                                       },
+                            '29101' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '2679',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11927'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11608'
+                                                             }
+                                                    },
+                                         'Return' => '316',
+                                         'ShortName' => 'vget_lane_u32'
+                                       },
+                            '29141' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '2651',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11789'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11608'
+                                                             }
+                                                    },
+                                         'Return' => '263',
+                                         'ShortName' => 'vget_lane_s32'
+                                       },
+                            '29181' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '2602',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11824'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11608'
+                                                             }
+                                                    },
+                                         'Return' => '12200',
+                                         'ShortName' => 'vget_lane_f32'
+                                       },
+                            '29221' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '1655',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12046'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12046'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vsubq_f32'
+                                       },
+                            '29261' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '1634',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '11990'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '11990'
+                                                             }
+                                                    },
+                                         'Return' => '11990',
+                                         'ShortName' => 'vsubq_s16'
+                                       },
+                            '29301' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '1326',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12165'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12165'
+                                                             }
+                                                    },
+                                         'Return' => '12165',
+                                         'ShortName' => 'veorq_u64'
+                                       },
+                            '29341' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '1102',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12165'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12165'
+                                                             }
+                                                    },
+                                         'Return' => '12165',
+                                         'ShortName' => 'vandq_u64'
+                                       },
+                            '29381' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '955',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12046'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12046'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vmulq_f32'
+                                       },
+                            '29421' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '325',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12137'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12137'
+                                                             }
+                                                    },
+                                         'Return' => '12137',
+                                         'ShortName' => 'vaddq_u32'
+                                       },
+                            '29461' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '297',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12046'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12046'
+                                                             }
+                                                    },
+                                         'Return' => '12046',
+                                         'ShortName' => 'vaddq_f32'
+                                       },
+                            '29501' => {
+                                         'Artificial' => 1,
+                                         'External' => 1,
+                                         'Header' => 'arm_neon.h',
+                                         'Line' => '283',
+                                         'Param' => {
+                                                      '0' => {
+                                                               'name' => '__a',
+                                                               'type' => '12018'
+                                                             },
+                                                      '1' => {
+                                                               'name' => '__b',
+                                                               'type' => '12018'
+                                                             }
+                                                    },
+                                         'Return' => '12018',
+                                         'ShortName' => 'vaddq_s32'
+                                       }
+                          },
+          'SymbolVersion' => {},
+          'Symbols' => {
+                         'libvek.so' => {
+                                          'vek_backend_name' => 1,
+                                          'vek_bf16_from_float' => 1,
+                                          'vek_bf16_to_float' => 1,
+                                          'vek_cosine_b1' => 1,
+                                          'vek_cosine_b1_neon' => 1,
+                                          'vek_cosine_b1_scalar' => 1,
+                                          'vek_cosine_bf16' => 1,
+                                          'vek_cosine_bf16_scalar' => 1,
+                                          'vek_cosine_f16' => 1,
+                                          'vek_cosine_f16_scalar' => 1,
+                                          'vek_cosine_f32' => 1,
+                                          'vek_cosine_f32_neon' => 1,
+                                          'vek_cosine_f32_scalar' => 1,
+                                          'vek_cosine_i8' => 1,
+                                          'vek_cosine_i8_neon' => 1,
+                                          'vek_cosine_i8_scalar' => 1,
+                                          'vek_cosine_u8' => 1,
+                                          'vek_cosine_u8_neon' => 1,
+                                          'vek_cosine_u8_scalar' => 1,
+                                          'vek_dot_b1' => 1,
+                                          'vek_dot_b1_neon' => 1,
+                                          'vek_dot_b1_scalar' => 1,
+                                          'vek_dot_bf16' => 1,
+                                          'vek_dot_bf16_scalar' => 1,
+                                          'vek_dot_f16' => 1,
+                                          'vek_dot_f16_scalar' => 1,
+                                          'vek_dot_f32' => 1,
+                                          'vek_dot_f32_neon' => 1,
+                                          'vek_dot_f32_scalar' => 1,
+                                          'vek_dot_i8' => 1,
+                                          'vek_dot_i8_neon' => 1,
+                                          'vek_dot_i8_scalar' => 1,
+                                          'vek_dot_u8' => 1,
+                                          'vek_dot_u8_neon' => 1,
+                                          'vek_dot_u8_scalar' => 1,
+                                          'vek_f16_from_float' => 1,
+                                          'vek_f16_to_float' => 1,
+                                          'vek_hamming_b1' => 1,
+                                          'vek_hamming_b1_neon' => 1,
+                                          'vek_hamming_b1_scalar' => 1,
+                                          'vek_init' => 1,
+                                          'vek_l2sq_bf16' => 1,
+                                          'vek_l2sq_bf16_scalar' => 1,
+                                          'vek_l2sq_f16' => 1,
+                                          'vek_l2sq_f16_scalar' => 1,
+                                          'vek_l2sq_f32' => 1,
+                                          'vek_l2sq_f32_neon' => 1,
+                                          'vek_l2sq_f32_scalar' => 1,
+                                          'vek_l2sq_i8' => 1,
+                                          'vek_l2sq_i8_neon' => 1,
+                                          'vek_l2sq_i8_scalar' => 1,
+                                          'vek_l2sq_u8' => 1,
+                                          'vek_l2sq_u8_neon' => 1,
+                                          'vek_l2sq_u8_scalar' => 1
+                                        }
+                       },
+          'Target' => 'unix',
+          'TypeInfo' => {
+                          '1' => {
+                                   'Name' => 'void',
+                                   'Type' => 'Intrinsic'
+                                 },
+                          '46' => {
+                                    'Name' => 'float',
+                                    'Size' => '4',
+                                    'Type' => 'Intrinsic'
+                                  },
+                          '60' => {
+                                    'BaseType' => '72',
+                                    'Header' => 'stddef.h',
+                                    'Line' => '229',
+                                    'Name' => 'size_t',
+                                    'Size' => '8',
+                                    'Type' => 'Typedef'
+                                  },
+                          '72' => {
+                                    'Name' => 'unsigned long',
+                                    'Size' => '8',
+                                    'Type' => 'Intrinsic'
+                                  },
+                          '79' => {
+                                    'Name' => 'unsigned int',
+                                    'Size' => '4',
+                                    'Type' => 'Intrinsic'
+                                  },
+                          '100' => {
+                                     'BaseType' => '46',
+                                     'Name' => 'float const',
+                                     'Size' => '4',
+                                     'Type' => 'Const'
+                                   },
+                          '120' => {
+                                     'Name' => 'unsigned char',
+                                     'Size' => '1',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '127' => {
+                                     'Name' => 'unsigned short',
+                                     'Size' => '2',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '134' => {
+                                     'BaseType' => '146',
+                                     'Header' => 'types.h',
+                                     'Line' => '37',
+                                     'Name' => '__int8_t',
+                                     'Size' => '1',
+                                     'Type' => 'Typedef'
+                                   },
+                          '146' => {
+                                     'Name' => 'signed char',
+                                     'Size' => '1',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '153' => {
+                                     'BaseType' => '120',
+                                     'Header' => 'types.h',
+                                     'Line' => '38',
+                                     'Name' => '__uint8_t',
+                                     'Size' => '1',
+                                     'Type' => 'Typedef'
+                                   },
+                          '165' => {
+                                     'Name' => 'short',
+                                     'Size' => '2',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '172' => {
+                                     'BaseType' => '127',
+                                     'Header' => 'types.h',
+                                     'Line' => '40',
+                                     'Name' => '__uint16_t',
+                                     'Size' => '2',
+                                     'Type' => 'Typedef'
+                                   },
+                          '184' => {
+                                     'BaseType' => '196',
+                                     'Header' => 'types.h',
+                                     'Line' => '41',
+                                     'Name' => '__int32_t',
+                                     'Size' => '4',
+                                     'Type' => 'Typedef'
+                                   },
+                          '196' => {
+                                     'Name' => 'int',
+                                     'Size' => '4',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '203' => {
+                                     'BaseType' => '79',
+                                     'Header' => 'types.h',
+                                     'Line' => '42',
+                                     'Name' => '__uint32_t',
+                                     'Size' => '4',
+                                     'Type' => 'Typedef'
+                                   },
+                          '227' => {
+                                     'BaseType' => '72',
+                                     'Header' => 'types.h',
+                                     'Line' => '45',
+                                     'Name' => '__uint64_t',
+                                     'Size' => '8',
+                                     'Type' => 'Typedef'
+                                   },
+                          '239' => {
+                                     'Name' => 'char',
+                                     'Size' => '1',
+                                     'Type' => 'Intrinsic'
+                                   },
+                          '246' => {
+                                     'BaseType' => '134',
+                                     'Header' => 'stdint-intn.h',
+                                     'Line' => '24',
+                                     'Name' => 'int8_t',
+                                     'Size' => '1',
+                                     'Type' => 'Typedef'
+                                   },
+                          '258' => {
+                                     'BaseType' => '246',
+                                     'Name' => 'int8_t const',
+                                     'Size' => '1',
+                                     'Type' => 'Const'
+                                   },
+                          '263' => {
+                                     'BaseType' => '184',
+                                     'Header' => 'stdint-intn.h',
+                                     'Line' => '26',
+                                     'Name' => 'int32_t',
+                                     'Size' => '4',
+                                     'Type' => 'Typedef'
+                                   },
+                          '287' => {
+                                     'BaseType' => '153',
+                                     'Header' => 'stdint-uintn.h',
+                                     'Line' => '24',
+                                     'Name' => 'uint8_t',
+                                     'Size' => '1',
+                                     'Type' => 'Typedef'
+                                   },
+                          '299' => {
+                                     'BaseType' => '287',
+                                     'Name' => 'uint8_t const',
+                                     'Size' => '1',
+                                     'Type' => 'Const'
+                                   },
+                          '304' => {
+                                     'BaseType' => '172',
+                                     'Header' => 'stdint-uintn.h',
+                                     'Line' => '25',
+                                     'Name' => 'uint16_t',
+                                     'Size' => '2',
+                                     'Type' => 'Typedef'
+                                   },
+                          '316' => {
+                                     'BaseType' => '203',
+                                     'Header' => 'stdint-uintn.h',
+                                     'Line' => '26',
+                                     'Name' => 'uint32_t',
+                                     'Size' => '4',
+                                     'Type' => 'Typedef'
+                                   },
+                          '328' => {
+                                     'BaseType' => '227',
+                                     'Header' => 'stdint-uintn.h',
+                                     'Line' => '27',
+                                     'Name' => 'uint64_t',
+                                     'Size' => '8',
+                                     'Type' => 'Typedef'
+                                   },
+                          '340' => {
+                                     'BaseType' => '328',
+                                     'Name' => 'uint64_t const',
+                                     'Size' => '8',
+                                     'Type' => 'Const'
+                                   },
+                          '345' => {
+                                     'BaseType' => '304',
+                                     'Header' => 'vek.h',
+                                     'Line' => '78',
+                                     'Name' => 'vek_f16',
+                                     'Size' => '2',
+                                     'Type' => 'Typedef'
+                                   },
+                          '357' => {
+                                     'BaseType' => '345',
+                                     'Name' => 'vek_f16 const',
+                                     'Size' => '2',
+                                     'Type' => 'Const'
+                                   },
+                          '362' => {
+                                     'BaseType' => '304',
+                                     'Header' => 'vek.h',
+                                     'Line' => '86',
+                                     'Name' => 'vek_bf16',
+                                     'Size' => '2',
+                                     'Type' => 'Typedef'
+                                   },
+                          '374' => {
+                                     'BaseType' => '362',
+                                     'Name' => 'vek_bf16 const',
+                                     'Size' => '2',
+                                     'Type' => 'Const'
+                                   },
+                          '695' => {
+                                     'BaseType' => '374',
+                                     'Name' => 'vek_bf16 const*',
+                                     'Size' => '8',
+                                     'Type' => 'Pointer'
+                                   },
+                          '1400' => {
+                                      'BaseType' => '357',
+                                      'Name' => 'vek_f16 const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '2251' => {
+                                      'BaseType' => '340',
+                                      'Name' => 'uint64_t const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '2946' => {
+                                      'BaseType' => '299',
+                                      'Name' => 'uint8_t const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '3188' => {
+                                      'BaseType' => '258',
+                                      'Name' => 'int8_t const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '3979' => {
+                                      'BaseType' => '100',
+                                      'Name' => 'float const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '4983' => {
+                                      'BaseType' => '239',
+                                      'Name' => 'char const',
+                                      'Size' => '1',
+                                      'Type' => 'Const'
+                                    },
+                          '5109' => {
+                                      'BaseType' => '4983',
+                                      'Name' => 'char const*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '5121' => {
+                                      'BaseType' => '196',
+                                      'Header' => 'pthreadtypes.h',
+                                      'Line' => '53',
+                                      'Name' => 'pthread_once_t',
+                                      'Size' => '4',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5191' => {
+                                      'BaseType' => '196',
+                                      'Header' => 'stdatomic.h',
+                                      'Line' => '46',
+                                      'Name' => 'atomic_int',
+                                      'Size' => '4',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5203' => {
+                                      'BaseType' => '5215',
+                                      'Line' => '19',
+                                      'Name' => 'vek_dot_f32_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5215' => {
+                                      'Name' => 'float(*)(float const*, float const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '3979'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '3979'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5262' => {
+                                      'BaseType' => '5215',
+                                      'Line' => '20',
+                                      'Name' => 'vek_l2sq_f32_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5274' => {
+                                      'BaseType' => '5215',
+                                      'Line' => '21',
+                                      'Name' => 'vek_cosine_f32_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5286' => {
+                                      'BaseType' => '5298',
+                                      'Line' => '22',
+                                      'Name' => 'vek_dot_i8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5298' => {
+                                      'Name' => 'int32_t(*)(int8_t const*, int8_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '3188'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '3188'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '263',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5333' => {
+                                      'BaseType' => '5345',
+                                      'Line' => '23',
+                                      'Name' => 'vek_dot_u8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5345' => {
+                                      'Name' => 'uint32_t(*)(uint8_t const*, uint8_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '2946'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '2946'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '316',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5380' => {
+                                      'BaseType' => '5298',
+                                      'Line' => '24',
+                                      'Name' => 'vek_l2sq_i8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5392' => {
+                                      'BaseType' => '5345',
+                                      'Line' => '25',
+                                      'Name' => 'vek_l2sq_u8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5404' => {
+                                      'BaseType' => '5416',
+                                      'Line' => '26',
+                                      'Name' => 'vek_cosine_i8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5416' => {
+                                      'Name' => 'float(*)(int8_t const*, int8_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '3188'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '3188'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5446' => {
+                                      'BaseType' => '5458',
+                                      'Line' => '27',
+                                      'Name' => 'vek_cosine_u8_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5458' => {
+                                      'Name' => 'float(*)(uint8_t const*, uint8_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '2946'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '2946'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5488' => {
+                                      'BaseType' => '5500',
+                                      'Line' => '28',
+                                      'Name' => 'vek_dot_b1_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5500' => {
+                                      'Name' => 'int32_t(*)(uint64_t const*, uint64_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '2251'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '2251'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '263',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5535' => {
+                                      'BaseType' => '5500',
+                                      'Line' => '29',
+                                      'Name' => 'vek_hamming_b1_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5547' => {
+                                      'BaseType' => '5559',
+                                      'Line' => '30',
+                                      'Name' => 'vek_cosine_b1_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5559' => {
+                                      'Name' => 'float(*)(uint64_t const*, uint64_t const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '2251'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '2251'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5589' => {
+                                      'BaseType' => '5601',
+                                      'Line' => '31',
+                                      'Name' => 'vek_dot_f16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5601' => {
+                                      'Name' => 'float(*)(vek_f16 const*, vek_f16 const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '1400'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '1400'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5636' => {
+                                      'BaseType' => '5601',
+                                      'Line' => '32',
+                                      'Name' => 'vek_l2sq_f16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5648' => {
+                                      'BaseType' => '5601',
+                                      'Line' => '33',
+                                      'Name' => 'vek_cosine_f16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5660' => {
+                                      'BaseType' => '5672',
+                                      'Line' => '34',
+                                      'Name' => 'vek_dot_bf16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5672' => {
+                                      'Name' => 'float(*)(vek_bf16 const*, vek_bf16 const*, size_t)',
+                                      'Param' => {
+                                                   '0' => {
+                                                            'type' => '695'
+                                                          },
+                                                   '1' => {
+                                                            'type' => '695'
+                                                          },
+                                                   '2' => {
+                                                            'type' => '60'
+                                                          }
+                                                 },
+                                      'Return' => '46',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '5707' => {
+                                      'BaseType' => '5672',
+                                      'Line' => '35',
+                                      'Name' => 'vek_l2sq_bf16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5719' => {
+                                      'BaseType' => '5672',
+                                      'Line' => '36',
+                                      'Name' => 'vek_cosine_bf16_fn',
+                                      'Size' => '8',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Typedef'
+                                    },
+                          '5731' => {
+                                      'Line' => '39',
+                                      'Memb' => {
+                                                  '0' => {
+                                                           'name' => 'dot_f32',
+                                                           'offset' => '0',
+                                                           'type' => '5203'
+                                                         },
+                                                  '1' => {
+                                                           'name' => 'l2sq_f32',
+                                                           'offset' => '8',
+                                                           'type' => '5262'
+                                                         },
+                                                  '2' => {
+                                                           'name' => 'cosine_f32',
+                                                           'offset' => '22',
+                                                           'type' => '5274'
+                                                         },
+                                                  '3' => {
+                                                           'name' => 'dot_i8',
+                                                           'offset' => '36',
+                                                           'type' => '5286'
+                                                         },
+                                                  '4' => {
+                                                           'name' => 'dot_u8',
+                                                           'offset' => '50',
+                                                           'type' => '5333'
+                                                         },
+                                                  '5' => {
+                                                           'name' => 'l2sq_i8',
+                                                           'offset' => '64',
+                                                           'type' => '5380'
+                                                         },
+                                                  '6' => {
+                                                           'name' => 'l2sq_u8',
+                                                           'offset' => '72',
+                                                           'type' => '5392'
+                                                         },
+                                                  '7' => {
+                                                           'name' => 'cosine_i8',
+                                                           'offset' => '86',
+                                                           'type' => '5404'
+                                                         },
+                                                  '8' => {
+                                                           'name' => 'cosine_u8',
+                                                           'offset' => '100',
+                                                           'type' => '5446'
+                                                         },
+                                                  '9' => {
+                                                           'name' => 'dot_b1',
+                                                           'offset' => '114',
+                                                           'type' => '5488'
+                                                         },
+                                                  '10' => {
+                                                            'name' => 'hamming_b1',
+                                                            'offset' => '128',
+                                                            'type' => '5535'
+                                                          },
+                                                  '11' => {
+                                                            'name' => 'cosine_b1',
+                                                            'offset' => '136',
+                                                            'type' => '5547'
+                                                          },
+                                                  '12' => {
+                                                            'name' => 'dot_f16',
+                                                            'offset' => '150',
+                                                            'type' => '5589'
+                                                          },
+                                                  '13' => {
+                                                            'name' => 'l2sq_f16',
+                                                            'offset' => '260',
+                                                            'type' => '5636'
+                                                          },
+                                                  '14' => {
+                                                            'name' => 'cosine_f16',
+                                                            'offset' => '274',
+                                                            'type' => '5648'
+                                                          },
+                                                  '15' => {
+                                                            'name' => 'dot_bf16',
+                                                            'offset' => '288',
+                                                            'type' => '5660'
+                                                          },
+                                                  '16' => {
+                                                            'name' => 'l2sq_bf16',
+                                                            'offset' => '296',
+                                                            'type' => '5707'
+                                                          },
+                                                  '17' => {
+                                                            'name' => 'cosine_bf16',
+                                                            'offset' => '310',
+                                                            'type' => '5719'
+                                                          },
+                                                  '18' => {
+                                                            'name' => 'name',
+                                                            'offset' => '324',
+                                                            'type' => '5109'
+                                                          },
+                                                  '19' => {
+                                                            'name' => 'initialized',
+                                                            'offset' => '338',
+                                                            'type' => '5191'
+                                                          }
+                                                },
+                                      'Name' => 'anon-struct-dispatch.c-39',
+                                      'Size' => '160',
+                                      'Source' => 'dispatch.c',
+                                      'Type' => 'Struct'
+                                    },
+                          '7033' => {
+                                      'BaseType' => '5121',
+                                      'Name' => 'pthread_once_t*',
+                                      'Size' => '8',
+                                      'Type' => 'Pointer'
+                                    },
+                          '7038' => {
+                                      'Name' => 'void(*)()',
+                                      'Return' => '1',
+                                      'Size' => '8',
+                                      'Type' => 'FuncPtr'
+                                    },
+                          '11608' => {
+                                       'BaseType' => '196',
+                                       'Name' => 'int const',
+                                       'Size' => '4',
+                                       'Type' => 'Const'
+                                     },
+                          '11733' => {
+                                       'BaseType' => '11745',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '35',
+                                       'Name' => 'int8x8_t',
+                                       'Size' => '1',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11745' => {
+                                       'BaseType' => '146',
+                                       'Name' => '__Int8x8_t',
+                                       'Size' => '1',
+                                       'Type' => 'Array'
+                                     },
+                          '11761' => {
+                                       'BaseType' => '11773',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '36',
+                                       'Name' => 'int16x4_t',
+                                       'Size' => '2',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11773' => {
+                                       'BaseType' => '165',
+                                       'Name' => '__Int16x4_t',
+                                       'Size' => '2',
+                                       'Type' => 'Array'
+                                     },
+                          '11789' => {
+                                       'BaseType' => '11801',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '37',
+                                       'Name' => 'int32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11801' => {
+                                       'BaseType' => '196',
+                                       'Name' => '__Int32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '11824' => {
+                                       'BaseType' => '11836',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '40',
+                                       'Name' => 'float32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11836' => {
+                                       'BaseType' => '46',
+                                       'Name' => '__Float32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '11871' => {
+                                       'BaseType' => '11883',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '43',
+                                       'Name' => 'uint8x8_t',
+                                       'Size' => '1',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11883' => {
+                                       'BaseType' => '120',
+                                       'Name' => '__Uint8x8_t',
+                                       'Size' => '1',
+                                       'Type' => 'Array'
+                                     },
+                          '11899' => {
+                                       'BaseType' => '11911',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '44',
+                                       'Name' => 'uint16x4_t',
+                                       'Size' => '2',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11911' => {
+                                       'BaseType' => '127',
+                                       'Name' => '__Uint16x4_t',
+                                       'Size' => '2',
+                                       'Type' => 'Array'
+                                     },
+                          '11927' => {
+                                       'BaseType' => '11939',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '45',
+                                       'Name' => 'uint32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11939' => {
+                                       'BaseType' => '79',
+                                       'Name' => '__Uint32x2_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '11962' => {
+                                       'BaseType' => '11974',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '48',
+                                       'Name' => 'int8x16_t',
+                                       'Size' => '1',
+                                       'Type' => 'Typedef'
+                                     },
+                          '11974' => {
+                                       'BaseType' => '146',
+                                       'Name' => '__Int8x16_t',
+                                       'Size' => '1',
+                                       'Type' => 'Array'
+                                     },
+                          '11990' => {
+                                       'BaseType' => '12002',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '49',
+                                       'Name' => 'int16x8_t',
+                                       'Size' => '2',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12002' => {
+                                       'BaseType' => '165',
+                                       'Name' => '__Int16x8_t',
+                                       'Size' => '2',
+                                       'Type' => 'Array'
+                                     },
+                          '12018' => {
+                                       'BaseType' => '12030',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '50',
+                                       'Name' => 'int32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12030' => {
+                                       'BaseType' => '196',
+                                       'Name' => '__Int32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '12046' => {
+                                       'BaseType' => '12058',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '53',
+                                       'Name' => 'float32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12058' => {
+                                       'BaseType' => '46',
+                                       'Name' => '__Float32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '12081' => {
+                                       'BaseType' => '12093',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '59',
+                                       'Name' => 'uint8x16_t',
+                                       'Size' => '1',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12093' => {
+                                       'BaseType' => '120',
+                                       'Name' => '__Uint8x16_t',
+                                       'Size' => '1',
+                                       'Type' => 'Array'
+                                     },
+                          '12109' => {
+                                       'BaseType' => '12121',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '60',
+                                       'Name' => 'uint16x8_t',
+                                       'Size' => '2',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12121' => {
+                                       'BaseType' => '127',
+                                       'Name' => '__Uint16x8_t',
+                                       'Size' => '2',
+                                       'Type' => 'Array'
+                                     },
+                          '12137' => {
+                                       'BaseType' => '12149',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '61',
+                                       'Name' => 'uint32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12149' => {
+                                       'BaseType' => '79',
+                                       'Name' => '__Uint32x4_t',
+                                       'Size' => '4',
+                                       'Type' => 'Array'
+                                     },
+                          '12165' => {
+                                       'BaseType' => '12177',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '62',
+                                       'Name' => 'uint64x2_t',
+                                       'Size' => '8',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12177' => {
+                                       'BaseType' => '72',
+                                       'Name' => '__Uint64x2_t',
+                                       'Size' => '8',
+                                       'Type' => 'Array'
+                                     },
+                          '12200' => {
+                                       'BaseType' => '46',
+                                       'Header' => 'arm_private_neon_types.h',
+                                       'Line' => '73',
+                                       'Name' => 'float32_t',
+                                       'Size' => '4',
+                                       'Type' => 'Typedef'
+                                     },
+                          '12212' => {
+                                       'BaseType' => '12200',
+                                       'Name' => 'float32_t const',
+                                       'Size' => '4',
+                                       'Type' => 'Const'
+                                     },
+                          '28740' => {
+                                       'BaseType' => '12212',
+                                       'Name' => 'float32_t const*',
+                                       'Size' => '8',
+                                       'Type' => 'Pointer'
+                                     }
+                        },
+          'UndefinedSymbols' => {
+                                  'libvek.so' => {
+                                                   '_ITM_deregisterTMCloneTable' => 0,
+                                                   '_ITM_registerTMCloneTable' => 0,
+                                                   '__cxa_finalize@GLIBC_2.17' => 0,
+                                                   '__gmon_start__' => 0,
+                                                   'getauxval@GLIBC_2.17' => 0,
+                                                   'pthread_once@GLIBC_2.34' => 0,
+                                                   'sqrtf@GLIBC_2.43' => 0
+                                                 }
+                                },
+          'WordSize' => '8'
+        };

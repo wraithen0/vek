@@ -11,33 +11,59 @@
 
 /* ===== f16/bf16 Conversion Helpers ===== */
 
-/* f16: 1 sign bit, 5 exponent bits (bias 15), 10 mantissa bits */
+/* f16: IEEE-754 binary16, round-to-nearest-even.
+ * A NaN stays a NaN (payload kept in the top 10 mantissa bits; a payload
+ * that would truncate to zero is forced quiet so it cannot become Inf).
+ * Every finite f16 value is an exact f32, so vek_f16_to_float is exact
+ * and from_float(to_float(h)) == h for all 65536 codes. */
 vek_f16 vek_f16_from_float(float val)
 {
     uint32_t bits;
     memcpy(&bits, &val, sizeof(bits));
-    uint32_t sign = (bits >> 31) & 1;
-    int32_t exp = ((bits >> 23) & 0xFF) - 127;  /* f32 exponent */
-    uint32_t mantissa = bits & 0x7FFFFF;
+    uint32_t sign = (bits >> 16) & 0x8000u;
+    uint32_t mag = bits & 0x7fffffffu;
 
-    vek_f16 result;
-    if (exp > 15) {
-        /* Overflow -> INF */
-        result = (vek_f16)((sign << 15) | 0x7C00);
-    } else if (exp < -14) {
-        /* Subnormal or zero */
-        if (exp < -24) {
-            result = (vek_f16)(sign << 15);  /* too small -> zero */
-        } else {
-            mantissa |= 0x800000;  /* add implicit 1 */
-            result = (vek_f16)((sign << 15) | (mantissa >> (1 - exp - 15)));
-        }
-    } else {
-        /* Normal range */
-        uint32_t f16exp = (uint32_t)((exp + 15) & 0x1F);
-        result = (vek_f16)((sign << 15) | (f16exp << 10) | (mantissa >> 13));
+    if (mag > 0x7f800000u) {
+        /* F16C quiets: the top mantissa bit is set, and a payload that
+         * shifts away entirely becomes the canonical quiet NaN. */
+        uint32_t mant = ((mag >> 13) & 0x3ffu) | 0x200u;
+        return (vek_f16)(sign | 0x7c00u | mant);
     }
-    return result;
+    /* 65520 is the tie above max finite f16 (65504). That mantissa LSB is
+     * odd, so the tie and everything above it rounds to Inf. */
+    if (mag >= 0x477ff000u)
+        return (vek_f16)(sign | 0x7c00u);
+    /* 2^-25 is the tie between 0 and the smallest subnormal; ties go to even 0. */
+    if (mag <= 0x33000000u)
+        return (vek_f16)sign;
+
+    if (mag < 0x38800000u) {
+        uint32_t exp = mag >> 23;
+        uint32_t mant = (mag & 0x7fffffu) | 0x800000u;
+        uint32_t shift = 126u - exp;
+        uint32_t kept = mant >> shift;
+        uint32_t dropped = mant & ((1u << shift) - 1u);
+        uint32_t half = 1u << (shift - 1u);
+        if (dropped > half || (dropped == half && (kept & 1u)))
+            kept++;
+        return (vek_f16)(sign | kept);
+    }
+
+    uint32_t exp = mag >> 23;
+    uint32_t mant = mag & 0x7fffffu;
+    uint32_t f16exp = exp - 127u + 15u;
+    uint32_t top = mant >> 13;
+    uint32_t dropped = mant & 0x1fffu;
+    if (dropped > 0x1000u || (dropped == 0x1000u && (top & 1u))) {
+        top++;
+        if (top == 0x400u) {
+            top = 0;
+            f16exp++;
+            if (f16exp >= 31u)
+                return (vek_f16)(sign | 0x7c00u);
+        }
+    }
+    return (vek_f16)(sign | (f16exp << 10) | top);
 }
 
 float vek_f16_to_float(vek_f16 val)
@@ -71,12 +97,22 @@ float vek_f16_to_float(vek_f16 val)
     return result;
 }
 
-/* bf16: 1 sign bit, 8 exponent bits, 7 mantissa bits (truncated f32) */
+/* bf16: top 16 bits of f32, round-to-nearest-even.
+ * NaNs are not rounded (a low-bit payload must not become Inf). */
 vek_bf16 vek_bf16_from_float(float val)
 {
     uint32_t bits;
     memcpy(&bits, &val, sizeof(bits));
-    return (vek_bf16)(bits >> 16);  /* truncate lower 16 bits */
+    uint32_t mag = bits & 0x7fffffffu;
+    if (mag > 0x7f800000u) {
+        uint16_t hi = (uint16_t)(bits >> 16);
+        if ((hi & 0x7fffu) == 0x7f80u)
+            hi = (uint16_t)(hi | 0x0040u);
+        return hi;
+    }
+    uint32_t lsb = (bits >> 16) & 1u;
+    bits += 0x7fffu + lsb;
+    return (vek_bf16)(bits >> 16);
 }
 
 float vek_bf16_to_float(vek_bf16 val)
@@ -92,23 +128,10 @@ float vek_bf16_to_float(vek_bf16 val)
 float vek_dot_f32_scalar(const float *a, const float *b, size_t n)
 {
     float sum = 0.0f;
-    float comp = 0.0f;  /* compensation for lost low-order bits */
-    for (size_t i = 0; i < n; i++) {
-        float prod = a[i] * b[i];
-        /* Once sum becomes INF/NaN, compensation arithmetic breaks down.
-         * Fall back to naive addition to preserve IEEE 754 semantics. */
-        if (!isfinite(sum) || !isfinite(prod)) {
-            sum += prod;
-            continue;
-        }
-        float t = sum + prod;
-        if (fabsf(sum) >= fabsf(prod))
-            comp += (sum - t) + prod;
-        else
-            comp += (prod - t) + sum;
-        sum = t;
-    }
-    return sum + comp;
+    float comp = 0.0f;
+    for (size_t i = 0; i < n; i++)
+        vek_neumaier_addf(&sum, &comp, a[i] * b[i]);
+    return vek_neumaier_finish(sum, comp);
 }
 
 /* Scalar squared L2 distance: sum((a[i] - b[i])^2) */
@@ -201,11 +224,7 @@ float vek_cosine_i8_scalar(const int8_t *a, const int8_t *b, size_t n)
         norm_b += (int64_t)bi * bi;
     }
 
-    if (norm_a == 0 || norm_b == 0) {
-        return 0.0f;
-    }
-
-    return (float)dot / (sqrtf((float)norm_a) * sqrtf((float)norm_b));
+    return vek_cosine_from_i64(dot, norm_a, norm_b);
 }
 
 float vek_cosine_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n)
@@ -222,11 +241,7 @@ float vek_cosine_u8_scalar(const uint8_t *a, const uint8_t *b, size_t n)
         norm_b += (uint64_t)bi * bi;
     }
 
-    if (norm_a == 0 || norm_b == 0) {
-        return 0.0f;
-    }
-
-    return (float)dot / (sqrtf((float)norm_a) * sqrtf((float)norm_b));
+    return vek_cosine_from_u64(dot, norm_a, norm_b);
 }
 
 /* Binary (1-bit) scalar reference */
@@ -288,9 +303,17 @@ float vek_dot_f16_scalar(const vek_f16 *a, const vek_f16 *b, size_t n)
         float prod = vek_f16_to_float(a[i]) * vek_f16_to_float(b[i]);
         if (!isfinite(sum) || !isfinite(prod)) {
             sum += prod;
+            comp = 0.0f;
             continue;
         }
         float t = sum + prod;
+        /* t can overflow while both inputs are finite. Keeping the old
+         * compensation turns inf + (-inf) into NaN. */
+        if (!isfinite(t)) {
+            sum = t;
+            comp = 0.0f;
+            continue;
+        }
         if (fabsf(sum) >= fabsf(prod))
             comp += (sum - t) + prod;
         else
@@ -334,9 +357,17 @@ float vek_dot_bf16_scalar(const vek_bf16 *a, const vek_bf16 *b, size_t n)
         float prod = vek_bf16_to_float(a[i]) * vek_bf16_to_float(b[i]);
         if (!isfinite(sum) || !isfinite(prod)) {
             sum += prod;
+            comp = 0.0f;
             continue;
         }
         float t = sum + prod;
+        /* t can overflow while both inputs are finite. Keeping the old
+         * compensation turns inf + (-inf) into NaN. */
+        if (!isfinite(t)) {
+            sum = t;
+            comp = 0.0f;
+            continue;
+        }
         if (fabsf(sum) >= fabsf(prod))
             comp += (sum - t) + prod;
         else

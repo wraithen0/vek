@@ -12,9 +12,9 @@
 - **Runtime CPU dispatch** — one binary runs on any machine, picks optimal SIMD at startup
 - **Thread-safe lazy init** — atomic acquire/release semantics, safe to call from any thread without explicit `vek_init()`
 - **Hand-tuned intrinsics** — SSE2, AVX2, AVX-512F/VNNI/VPOPCNTDQ, NEON
-- **Numerical stability** — Neumaier compensated summation for f32 dot products prevents catastrophic cancellation
-- **Masked loads (AVX-512)** — all elements use same arithmetic path, no scalar tails
-- **Half-precision support** — f16 (IEEE 754) and bf16 (Brain Float) with automatic conversion
+- **Numerical contract** — scalar f32 dot uses Neumaier summation. SIMD f32 dot and L2 match that reference bit-for-bit on exactly representable inputs (n = 0..4096, small integers). A NaN in any lane, including an AVX-512 tail, produces a NaN
+- **AVX-512 f32 tails** — full 16-wide vectors, then one masked load for a final chunk shorter than 16
+- **Half-precision support** — f16 (IEEE 754, round-to-nearest-even) and bf16 (round-to-nearest-even)
 - **Scalar fallback always compiled** — correctness first, SIMD only accelerates
 - **No heap allocation in hot path** — stack-only, cache-friendly
 - **Cross-platform** — Linux, macOS, Windows support
@@ -74,9 +74,9 @@ int main() {
 
     vek_init();  // Optional — auto-called on first use (thread-safe)
 
-    float dot = vek_dot_f32(a, b, n);      // 28.0
+    float dot = vek_dot_f32(a, b, n);      // 25.0
     float l2  = vek_l2sq_f32(a, b, n);     // 1.0
-    float cos = vek_cosine_f32(a, b, n);   // ≈ 0.997
+    float cos = vek_cosine_f32(a, b, n);   // ≈ 0.996
 
     printf("Backend: %s\n", vek_backend_name());
     // "avx512" (or "avx2" / "neon" / "sse2" / "scalar")
@@ -145,7 +145,7 @@ lib /nologo /OUT:libvek.lib kernels.o dispatch.o sse2.o avx2.o
 
 ### Vendoring
 
-Just copy `include/vek.h` and `src/` into your project. Add all `.c` files to your build — no CMake, pkg-config, or package manager required.
+Just copy `include/vek.h` and `src/` into your project and add the `.c` files to your build. `make install` and CMake also install a pkg-config file. No other dependencies.
 
 ## API
 
@@ -193,20 +193,20 @@ float    vek_bf16_to_float(vek_bf16 val);
 
 ### Numerical Stability
 
-- **f32 dot product**: Uses Neumaier compensated summation to prevent catastrophic cancellation on long vectors
-- **INF/NaN handling**: Falls back to naive addition when INF/NaN is detected to preserve IEEE 754 semantics
-- **f16/bf16**: Converted to f32 for computation, results returned as f32
+- **f32 dot product**: The scalar backend uses Neumaier compensated summation. SIMD backends are blocked FMAs. On inputs whose products and partial sums are exact f32 values, every backend matches the scalar result bit-for-bit. Otherwise a blocked sum stays within `4·n·ε·Σ|aᵢbᵢ|` of a sequential sum
+- **INF/NaN handling**: A NaN in any element produces a NaN, including elements past the first 16 of an AVX-512 tail. The scalar dot falls back to plain addition once a running sum or product is non-finite
+- **f16/bf16**: Stored values convert to f32 (IEEE round-to-nearest-even; NaNs stay NaNs) and the kernels return f32
 
 ### Overflow Limits
 
-| Type | Max n (all 127/255) | Max n (typical embeddings) |
-|------|---------------------|---------------------------|
-| int8 dot | ~133K elements | unlimited (128–4096 dims) |
-| uint8 dot | ~66K elements | unlimited |
-| int8 l2sq | ~266K elements | unlimited |
-| uint8 l2sq | ~133K elements | unlimited |
+| Kernel | Worst-case term | Exact while n ≤ |
+|--------|-----------------|-----------------|
+| int8 dot | 127·127 = 16129 | 133144 (−128·−128 holds to 131071) |
+| uint8 dot | 255·255 = 65025 | 66051 |
+| int8 l2sq | (127−(−128))² = 65025 | 33025 |
+| uint8 l2sq | 255² = 65025 | 66051 |
 
-> **Note:** Embedding vectors (128–4096 dims) never approach these limits.
+Sums are accumulated in int64 and narrowed to the 32-bit return. Past these lengths the value is the low 32 bits. Embedding dimensions 128–4096 never reach the limit. The AVX-512 VNNI correction `128·Σb` is computed in int64.
 
 ### Binary Kernel Note
 
@@ -244,12 +244,9 @@ make bench
 # Run all tests
 make test
 
-# Test count: 1508 tests across all backends
-# - Basic correctness (zero, identical, orthogonal, opposite vectors)
-# - Random vector tests
-# - Edge cases (n=0, n=1, INF, NaN)
-# - Determinism and symmetry
-# - Per-backend validation (scalar, SSE2, AVX2, AVX-512, NEON)
+# test_diff sweeps every length 0..4096 on every compiled backend,
+# odd bit lengths, unaligned pointers, NaN in the AVX-512 tail, and
+# int8 dot at n = 1e6. test_kernels and test_backends cover the rest.
 ```
 
 ## Platform Support
@@ -269,7 +266,7 @@ make test
 - [x] v0.4 — AVX-512F intrinsics, per-file SIMD flags
 - [x] v0.5 — int8/uint8 quantized kernels
 - [x] v0.6 — Binary (1-bit) kernels
-- [x] v0.7 — CMake support, Doxygen, examples
+- [x] v0.7 — CMake, pkg-config, examples
 - [x] v0.8 — Thread-safe atomic init, NEON b1 ops
 - [x] v1.0 — Stable API, published benchmarks, full docs
 - [x] v1.1 — Compensated summation, AVX-512 masked loads, f16/bf16 support, Windows CI

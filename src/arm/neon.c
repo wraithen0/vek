@@ -5,37 +5,45 @@
 
 #include <arm_neon.h>
 #include <stddef.h>
+#include <stdalign.h>
 #include <math.h>
 #include "vek.h"
 #include "../internal.h"
+
+static int64_t vek_hsum_s32x4(int32x4_t v)
+{
+    alignas(16) int32_t lanes[4];
+    vst1q_s32(lanes, v);
+    return (int64_t)lanes[0] + lanes[1] + lanes[2] + lanes[3];
+}
+
+static uint64_t vek_hsum_u32x4(uint32x4_t v)
+{
+    alignas(16) uint32_t lanes[4];
+    vst1q_u32(lanes, v);
+    return (uint64_t)lanes[0] + lanes[1] + lanes[2] + lanes[3];
+}
 
 /* NEON dot product: sum(a[i] * b[i]) */
 float vek_dot_f32_neon(const float *a, const float *b, size_t n)
 {
     const size_t simd_width = 4; /* 128-bit = 4 floats */
     size_t i = 0;
-
-    float32x4_t sum_vec = vdupq_n_f32(0.0f);
+    float sum = 0.0f;
+    float comp = 0.0f;
 
     for (; i + simd_width <= n; i += simd_width) {
-        float32x4_t a_vec = vld1q_f32(a + i);
-        float32x4_t b_vec = vld1q_f32(b + i);
-        float32x4_t prod = vmulq_f32(a_vec, b_vec);
-        sum_vec = vaddq_f32(sum_vec, prod);
+        float32x4_t prod = vmulq_f32(vld1q_f32(a + i), vld1q_f32(b + i));
+        alignas(16) float lanes[4];
+        vst1q_f32(lanes, prod);
+        for (int k = 0; k < 4; k++)
+            vek_neumaier_addf(&sum, &comp, lanes[k]);
     }
 
-    /* Horizontal sum */
-    float32x2_t sum_lo = vget_low_f32(sum_vec);
-    float32x2_t sum_hi = vget_high_f32(sum_vec);
-    float32x2_t sum = vpadd_f32(sum_lo, sum_hi);
-    float sum_scalar = vget_lane_f32(vpadd_f32(sum, sum), 0);
+    for (; i < n; i++)
+        vek_neumaier_addf(&sum, &comp, a[i] * b[i]);
 
-    /* Tail */
-    for (; i < n; i++) {
-        sum_scalar += a[i] * b[i];
-    }
-
-    return sum_scalar;
+    return vek_neumaier_finish(sum, comp);
 }
 
 /* NEON squared L2 distance: sum((a[i] - b[i])^2) */
@@ -132,7 +140,8 @@ int32_t vek_dot_i8_neon(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 16; /* 128-bit = 16 int8 */
     size_t i = 0;
-
+    int64_t sum64 = 0;
+    size_t since_flush = 0;
     int32x4_t sum_vec = vdupq_n_s32(0);
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -154,20 +163,20 @@ int32_t vek_dot_i8_neon(const int8_t *a, const int8_t *b, size_t n)
         sum_vec = vaddq_s32(sum_vec, prod_hi);
         sum_vec = vaddq_s32(sum_vec, prod_lo2);
         sum_vec = vaddq_s32(sum_vec, prod_hi2);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_s32x4(sum_vec);
+            sum_vec = vdupq_n_s32(0);
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum */
-    int32x2_t sum_lo = vget_low_s32(sum_vec);
-    int32x2_t sum_hi = vget_high_s32(sum_vec);
-    int32x2_t sum = vpadd_s32(sum_lo, sum_hi);
-    int32_t sum_scalar = vget_lane_s32(vpadd_s32(sum, sum), 0);
+    sum64 += vek_hsum_s32x4(sum_vec);
 
-    /* Tail */
-    for (; i < n; i++) {
-        sum_scalar += (int32_t)a[i] * (int32_t)b[i];
-    }
+    for (; i < n; i++)
+        sum64 += (int64_t)a[i] * (int64_t)b[i];
 
-    return sum_scalar;
+    return vek_narrow_i64(sum64);
 }
 
 /* NEON uint8 dot product */
@@ -175,7 +184,8 @@ uint32_t vek_dot_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 16;
     size_t i = 0;
-
+    uint64_t sum64 = 0;
+    size_t since_flush = 0;
     uint32x4_t sum_vec = vdupq_n_u32(0);
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -196,19 +206,20 @@ uint32_t vek_dot_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
         sum_vec = vaddq_u32(sum_vec, prod_hi);
         sum_vec = vaddq_u32(sum_vec, prod_lo2);
         sum_vec = vaddq_u32(sum_vec, prod_hi2);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_u32x4(sum_vec);
+            sum_vec = vdupq_n_u32(0);
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum */
-    uint32x2_t sum_lo = vget_low_u32(sum_vec);
-    uint32x2_t sum_hi = vget_high_u32(sum_vec);
-    uint32x2_t sum = vpadd_u32(sum_lo, sum_hi);
-    uint32_t sum_scalar = vget_lane_u32(vpadd_u32(sum, sum), 0);
+    sum64 += vek_hsum_u32x4(sum_vec);
 
-    for (; i < n; i++) {
-        sum_scalar += (uint32_t)a[i] * (uint32_t)b[i];
-    }
+    for (; i < n; i++)
+        sum64 += (uint64_t)a[i] * (uint64_t)b[i];
 
-    return sum_scalar;
+    return vek_narrow_u64(sum64);
 }
 
 /* NEON int8 squared L2 distance */
@@ -216,7 +227,8 @@ int32_t vek_l2sq_i8_neon(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 16;
     size_t i = 0;
-
+    int64_t sum64 = 0;
+    size_t since_flush = 0;
     int32x4_t sum_vec = vdupq_n_s32(0);
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -240,20 +252,22 @@ int32_t vek_l2sq_i8_neon(const int8_t *a, const int8_t *b, size_t n)
         sum_vec = vaddq_s32(sum_vec, sq_hi);
         sum_vec = vaddq_s32(sum_vec, sq_lo2);
         sum_vec = vaddq_s32(sum_vec, sq_hi2);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_s32x4(sum_vec);
+            sum_vec = vdupq_n_s32(0);
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sum */
-    int32x2_t sum_lo = vget_low_s32(sum_vec);
-    int32x2_t sum_hi = vget_high_s32(sum_vec);
-    int32x2_t sum = vpadd_s32(sum_lo, sum_hi);
-    int32_t sum_scalar = vget_lane_s32(vpadd_s32(sum, sum), 0);
+    sum64 += vek_hsum_s32x4(sum_vec);
 
     for (; i < n; i++) {
         int32_t diff = (int32_t)a[i] - (int32_t)b[i];
-        sum_scalar += diff * diff;
+        sum64 += (int64_t)(diff * diff);
     }
 
-    return sum_scalar;
+    return vek_narrow_i64(sum64);
 }
 
 /* NEON uint8 squared L2 distance */
@@ -261,7 +275,8 @@ uint32_t vek_l2sq_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 16;
     size_t i = 0;
-
+    uint64_t sum64 = 0;
+    size_t since_flush = 0;
     uint32x4_t sum_vec = vdupq_n_u32(0);
 
     for (; i + simd_width <= n; i += simd_width) {
@@ -289,19 +304,22 @@ uint32_t vek_l2sq_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
         sum_vec = vaddq_u32(sum_vec, vreinterpretq_u32_s32(sq_hi));
         sum_vec = vaddq_u32(sum_vec, vreinterpretq_u32_s32(sq_lo2));
         sum_vec = vaddq_u32(sum_vec, vreinterpretq_u32_s32(sq_hi2));
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            sum64 += vek_hsum_u32x4(sum_vec);
+            sum_vec = vdupq_n_u32(0);
+            since_flush = 0;
+        }
     }
 
-    uint32x2_t sum_lo = vget_low_u32(sum_vec);
-    uint32x2_t sum_hi = vget_high_u32(sum_vec);
-    uint32x2_t sum = vpadd_u32(sum_lo, sum_hi);
-    uint32_t sum_scalar = vget_lane_u32(vpadd_u32(sum, sum), 0);
+    sum64 += vek_hsum_u32x4(sum_vec);
 
     for (; i < n; i++) {
         int32_t diff = (int32_t)a[i] - (int32_t)b[i];
-        sum_scalar += (uint32_t)(diff * diff);
+        sum64 += (uint64_t)(diff * diff);
     }
 
-    return sum_scalar;
+    return vek_narrow_u64(sum64);
 }
 
 /* NEON int8 cosine similarity */
@@ -309,7 +327,10 @@ float vek_cosine_i8_neon(const int8_t *a, const int8_t *b, size_t n)
 {
     const size_t simd_width = 16;
     size_t i = 0;
-
+    int64_t dot64 = 0;
+    int64_t norm_a64 = 0;
+    int64_t norm_b64 = 0;
+    size_t since_flush = 0;
     int32x4_t dot_vec = vdupq_n_s32(0);
     int32x4_t norm_a_vec = vdupq_n_s32(0);
     int32x4_t norm_b_vec = vdupq_n_s32(0);
@@ -355,40 +376,29 @@ float vek_cosine_i8_neon(const int8_t *a, const int8_t *b, size_t n)
         norm_b_vec = vaddq_s32(norm_b_vec, nb_hi);
         norm_b_vec = vaddq_s32(norm_b_vec, nb_lo2);
         norm_b_vec = vaddq_s32(norm_b_vec, nb_hi2);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            dot64 += vek_hsum_s32x4(dot_vec);
+            norm_a64 += vek_hsum_s32x4(norm_a_vec);
+            norm_b64 += vek_hsum_s32x4(norm_b_vec);
+            dot_vec = norm_a_vec = norm_b_vec = vdupq_n_s32(0);
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sums */
-    int32x2_t dot_lo = vget_low_s32(dot_vec);
-    int32x2_t dot_hi = vget_high_s32(dot_vec);
-    int32x2_t dot = vpadd_s32(dot_lo, dot_hi);
-    int32_t dot_scalar = vget_lane_s32(vpadd_s32(dot, dot), 0);
-
-    int32x2_t na_lo = vget_low_s32(norm_a_vec);
-    int32x2_t na_hi = vget_high_s32(norm_a_vec);
-    int32x2_t na = vpadd_s32(na_lo, na_hi);
-    int32_t norm_a_scalar = vget_lane_s32(vpadd_s32(na, na), 0);
-
-    int32x2_t nb_lo = vget_low_s32(norm_b_vec);
-    int32x2_t nb_hi = vget_high_s32(norm_b_vec);
-    int32x2_t nb = vpadd_s32(nb_lo, nb_hi);
-    int32_t norm_b_scalar = vget_lane_s32(vpadd_s32(nb, nb), 0);
+    dot64 += vek_hsum_s32x4(dot_vec);
+    norm_a64 += vek_hsum_s32x4(norm_a_vec);
+    norm_b64 += vek_hsum_s32x4(norm_b_vec);
 
     for (; i < n; i++) {
         int32_t ai = a[i];
         int32_t bi = b[i];
-        dot_scalar += ai * bi;
-        norm_a_scalar += ai * ai;
-        norm_b_scalar += bi * bi;
+        dot64 += (int64_t)ai * bi;
+        norm_a64 += (int64_t)ai * ai;
+        norm_b64 += (int64_t)bi * bi;
     }
 
-    float norm_a_sqrt = sqrtf((float)norm_a_scalar);
-    float norm_b_sqrt = sqrtf((float)norm_b_scalar);
-
-    if (norm_a_sqrt == 0.0f || norm_b_sqrt == 0.0f) {
-        return 0.0f;
-    }
-
-    return (float)dot_scalar / (norm_a_sqrt * norm_b_sqrt);
+    return vek_cosine_from_i64(dot64, norm_a64, norm_b64);
 }
 
 /* NEON uint8 cosine similarity */
@@ -396,7 +406,10 @@ float vek_cosine_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
 {
     const size_t simd_width = 16;
     size_t i = 0;
-
+    uint64_t dot64 = 0;
+    uint64_t norm_a64 = 0;
+    uint64_t norm_b64 = 0;
+    size_t since_flush = 0;
     uint32x4_t dot_vec = vdupq_n_u32(0);
     uint32x4_t norm_a_vec = vdupq_n_u32(0);
     uint32x4_t norm_b_vec = vdupq_n_u32(0);
@@ -442,40 +455,29 @@ float vek_cosine_u8_neon(const uint8_t *a, const uint8_t *b, size_t n)
         norm_b_vec = vaddq_u32(norm_b_vec, nb_hi);
         norm_b_vec = vaddq_u32(norm_b_vec, nb_lo2);
         norm_b_vec = vaddq_u32(norm_b_vec, nb_hi2);
+        since_flush += simd_width;
+        if (since_flush >= VEK_I32_VEC_FLUSH) {
+            dot64 += vek_hsum_u32x4(dot_vec);
+            norm_a64 += vek_hsum_u32x4(norm_a_vec);
+            norm_b64 += vek_hsum_u32x4(norm_b_vec);
+            dot_vec = norm_a_vec = norm_b_vec = vdupq_n_u32(0);
+            since_flush = 0;
+        }
     }
 
-    /* Horizontal sums */
-    uint32x2_t dot_lo = vget_low_u32(dot_vec);
-    uint32x2_t dot_hi = vget_high_u32(dot_vec);
-    uint32x2_t dot = vpadd_u32(dot_lo, dot_hi);
-    uint32_t dot_scalar = vget_lane_u32(vpadd_u32(dot, dot), 0);
-
-    uint32x2_t na_lo = vget_low_u32(norm_a_vec);
-    uint32x2_t na_hi = vget_high_u32(norm_a_vec);
-    uint32x2_t na = vpadd_u32(na_lo, na_hi);
-    uint32_t norm_a_scalar = vget_lane_u32(vpadd_u32(na, na), 0);
-
-    uint32x2_t nb_lo = vget_low_u32(norm_b_vec);
-    uint32x2_t nb_hi = vget_high_u32(norm_b_vec);
-    uint32x2_t nb = vpadd_u32(nb_lo, nb_hi);
-    uint32_t norm_b_scalar = vget_lane_u32(vpadd_u32(nb, nb), 0);
+    dot64 += vek_hsum_u32x4(dot_vec);
+    norm_a64 += vek_hsum_u32x4(norm_a_vec);
+    norm_b64 += vek_hsum_u32x4(norm_b_vec);
 
     for (; i < n; i++) {
         uint32_t ai = a[i];
         uint32_t bi = b[i];
-        dot_scalar += ai * bi;
-        norm_a_scalar += ai * ai;
-        norm_b_scalar += bi * bi;
+        dot64 += (uint64_t)ai * bi;
+        norm_a64 += (uint64_t)ai * ai;
+        norm_b64 += (uint64_t)bi * bi;
     }
 
-    float norm_a_sqrt = sqrtf((float)norm_a_scalar);
-    float norm_b_sqrt = sqrtf((float)norm_b_scalar);
-
-    if (norm_a_sqrt == 0.0f || norm_b_sqrt == 0.0f) {
-        return 0.0f;
-    }
-
-    return (float)dot_scalar / (norm_a_sqrt * norm_b_sqrt);
+    return vek_cosine_from_u64(dot64, norm_a64, norm_b64);
 }
 /* Binary (1-bit) variants (NEON) ===== */
 
