@@ -55,16 +55,22 @@ A64_DEBUG_CFLAGS=${VEK_ABI_A64_CFLAGS:--std=c11 -Wall -Wextra -pedantic -Iinclud
 BASE_A64_DEBUG_CFLAGS=${VEK_ABI_BASE_A64_CFLAGS:--std=c11 -Wall -Wextra -pedantic -Iinclude -fPIC -O2 -g}
 
 workdir=$(mktemp -d "${TMPDIR:-/tmp}/vek-abi-sig.XXXXXX")
-trap 'git worktree remove --force "$workdir/baseline" 2>/dev/null; rm -rf "$workdir"' EXIT INT TERM
+trap 'git worktree remove --force "$workdir/baseline" 2>/dev/null; git worktree remove --force "$workdir/head" 2>/dev/null; rm -rf "$workdir"' EXIT INT TERM
 
 baseline_wt=$workdir/baseline
 git worktree add --detach "$baseline_wt" "$BASE_TAG" >/dev/null 2>&1
+
+# The head side is the committed tree, not whatever the working copy holds:
+# a gate must judge what is about to ship.
+head_wt=$workdir/head
+git worktree add --detach "$head_wt" HEAD >/dev/null 2>&1
 
 # Every dumper run builds HEAD or the baseline with the host or the cross
 # compiler; objects left by another CC or arch must never be reused.
 clean_objects() {
     make clean >/dev/null 2>&1 || true
 }
+
 
 dump_lib() {
     lib=$1
@@ -81,7 +87,7 @@ dump_lib() {
 build_baseline_x86() {
     (
         cd "$baseline_wt"
-        make clean >/dev/null 2>&1 || true
+        clean_objects
         make lib CFLAGS="$BASE_X86_DEBUG_CFLAGS" >&2
         echo "$baseline_wt/libvek.so"
     )
@@ -97,20 +103,23 @@ build_baseline_a64() {
     fi
     (
         cd "$baseline_wt"
-        make clean >/dev/null 2>&1 || true
+        clean_objects
         make lib UNAME_M=aarch64 CC="$A64_GCC" CFLAGS="$BASE_A64_DEBUG_CFLAGS" >&2
         echo "$baseline_wt/libvek.so"
     )
 }
 
 build_head_x86() {
-    clean_objects
-    make lib CFLAGS="$X86_DEBUG_CFLAGS" >&2
-    if [ -L libvek.so ]; then
-        readlink -f libvek.so
-    else
-        echo "$ROOT/libvek.so.1.2.0"
-    fi
+    (
+        cd "$head_wt"
+        clean_objects
+        make lib CFLAGS="$X86_DEBUG_CFLAGS" >&2
+        if [ -L libvek.so ]; then
+            readlink -f libvek.so
+        else
+            echo "$head_wt/libvek.so.1.2.0"
+        fi
+    )
 }
 
 build_head_a64() {
@@ -121,13 +130,16 @@ build_head_a64() {
         echo "abi-signatures: aarch64-linux-gnu-gcc not found" >&2
         return 1
     fi
-    clean_objects
-    make lib UNAME_M=aarch64 CC="$A64_GCC" CFLAGS="$A64_DEBUG_CFLAGS" >&2
-    if [ -L libvek.so ]; then
-        readlink -f libvek.so
-    else
-        echo "$ROOT/libvek.so.1.2.0"
-    fi
+    (
+        cd "$head_wt"
+        clean_objects
+        make lib UNAME_M=aarch64 CC="$A64_GCC" CFLAGS="$A64_DEBUG_CFLAGS" >&2
+        if [ -L libvek.so ]; then
+            readlink -f libvek.so
+        else
+            echo "$head_wt/libvek.so.1.2.0"
+        fi
+    )
 }
 
 compare_pair() {
@@ -192,14 +204,13 @@ new_a64=$workdir/new-a64.dump
 echo "abi-signatures: building $BASE_TAG (x86_64)"
 dump_lib "$(build_baseline_x86)" "$old_x86" "$BASE_TAG" "$baseline_wt/include"
 echo "abi-signatures: building HEAD (x86_64)"
-dump_lib "$(build_head_x86)" "$new_x86" HEAD "$ROOT/include"
+dump_lib "$(build_head_x86)" "$new_x86" HEAD "$head_wt/include"
 compare_pair x86_64 "$old_x86" "$new_x86"
 
 echo "abi-signatures: building $BASE_TAG (aarch64 cross)"
 dump_lib "$(build_baseline_a64)" "$old_a64" "$BASE_TAG" "$baseline_wt/include"
 echo "abi-signatures: building HEAD (aarch64 cross)"
-dump_lib "$(build_head_a64)" "$new_a64" HEAD "$ROOT/include"
+dump_lib "$(build_head_a64)" "$new_a64" HEAD "$head_wt/include"
 compare_pair aarch64 "$old_a64" "$new_a64"
 
-clean_objects
 echo "abi-signatures: public API compatible with $BASE_TAG (x86_64 + aarch64)"

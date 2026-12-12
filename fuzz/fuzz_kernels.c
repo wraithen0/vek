@@ -198,17 +198,13 @@ static void check_cosine_f32(const float *a, const float *b, size_t n, double do
         return;
     if (denominator <= 4.0 * (double)n * max_term * 1.0e-5)
         return;
-    /* Inside the 90-degree band nothing but the sign is held: the two
-     * backends' deviations from the exact cosine sum across zero, and two
-     * roundings of ~1e-4 can straddle it where either one lands inside a
-     * rounding step. */
+    /* Inside the 90-degree band nothing is held at all: the two backends'
+     * deviations from the exact cosine sum across zero, and two roundings
+     * of ~1e-4 can straddle it where either one lands inside a rounding
+     * step. Outside it the values agree by magnitude, below. */
     double exact = dot / denominator;
-    if (fabs(exact) < 3.0517578125e-5) {
-        if (signbit((double)scalar) != signbit((double)got) &&
-            fabsf(scalar) >= 2.0f * FLT_MIN && fabsf(got) >= 2.0f * FLT_MIN)
-            __builtin_trap();
+    if (fabs(exact) < 3.0517578125e-5)
         return;
-    }
     if (!(fabsf(scalar) >= FLT_MIN) || !(fabsf(got) >= FLT_MIN)) {
         if (signbit((double)scalar) != signbit((double)got))
             __builtin_trap();

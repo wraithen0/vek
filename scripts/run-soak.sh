@@ -205,6 +205,30 @@ if [ "$limiter" = systemd ]; then
         --property=StandardError="append:$live" \
         sh -c "$launch" > "$run_dir/systemd-run.log" 2>&1 &
     soak_pid=$!
+    # The sandbox is the condition of the run, so read it back from the
+    # unit itself: a property a manager does not know is not enforced.
+    sandbox=
+    for _ in 1 2 3 4 5 6; do
+        sleep 1
+        sandbox=$(systemctl --user show "$unit.service" \
+            -p MemoryMax -p MemorySwapMax -p CPUQuotaPerSecUSec \
+            -p TasksMax -p RuntimeMaxUSec 2>/dev/null)
+        [ -n "$sandbox" ] && break
+    done
+    printf '%s\n' "$sandbox"
+    if ! printf '%s\n' "$sandbox" \
+        | grep -qxE "CPUQuotaPerSecUSec=${threads}s" \
+        || ! printf '%s\n' "$sandbox" | grep -qxF "MemoryMax=$((mem_mib * 1024 * 1024))" \
+        || ! printf '%s\n' "$sandbox" | grep -qxF "MemorySwapMax=0"; then
+        printf 'run-soak: the unit did not take every cap, refusing to record a pass\n' >&2
+        printf '%s\n' "$sandbox" >&2
+        stop_unit
+        when=$(date -u '+%H:%M:%SZ')
+        printf '%s\n' "failed: sandbox not enforced at $when"
+        printf '%s\n' "failed: sandbox not enforced at $when" >> "$status"
+        exit 3
+    fi
+    say "sandbox: $((mem_mib)) MiB RAM, swap 0, CPU ${threads}x, confirmed on the unit"
     while kill -0 "$soak_pid" 2>/dev/null; do
         room=$(df -Pk "$run_dir" | awk 'NR == 2 { print $4 }')
         [ "$room" -lt 4096 ] && break
