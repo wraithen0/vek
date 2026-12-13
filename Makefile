@@ -190,7 +190,13 @@ FUZZ_CC      = clang
 FUZZ_SAN     = -fsanitize=fuzzer -fno-sanitize-recover=all -fno-omit-frame-pointer
 FUZZ_ADDR    = -fsanitize=address,undefined
 FUZZ_AVX512  = $(if $(FLAGS_AVX512),-DVEK_HAVE_AVX512=1)
-FUZZ_ISA     = -msse2 $(FLAGS_AVX2) $(FLAGS_AVX512) $(FLAGS_NEON)
+# SSE2 is not part of the arm64 toolchain, so the base ISA flag is x86-only
+# while FLAGS_NEON carries the arm64 march.
+ifeq ($(UNAME_M),x86_64)
+FUZZ_ISA     = -msse2 $(FLAGS_AVX2) $(FLAGS_AVX512)
+else
+FUZZ_ISA     = $(FLAGS_NEON)
+endif
 FUZZ_OBJ     = $(patsubst %.c,fuzz/build/%.o,$(SRC))
 FUZZ_CORPUS  = $(wildcard fuzz/corpus)
 

@@ -102,16 +102,17 @@ jobs:
       - name: Install ABI Dumper / Compliance Checker
         run: |
           set -eu
-          cache=$RUNNER_TOOL_CACHE/vek-abi-tools
-          mkdir -p "$cache"
-          if [ ! -x "$cache/abi-dumper" ]; then
-            git clone --depth 1 https://github.com/lvc/abi-dumper "$cache/abi-dumper-src"
-            git clone --depth 1 https://github.com/lvc/abi-compliance-checker "$cache/abi-compliance-checker-src"
-            install -m 755 "$cache/abi-dumper-src/abi-dumper" "$cache/abi-dumper"
-            install -m 755 "$cache/abi-compliance-checker-src/abi-compliance-checker" "$cache/abi-compliance-checker"
-          fi
-          echo "VEK_ABI_DUMPER=$cache/abi-dumper" >> "$GITHUB_ENV"
-          echo "VEK_ABI_COMPLIANCE_CHECKER=$cache/abi-compliance-checker" >> "$GITHUB_ENV"
+          # Upstream ships .pl scripts plus a Makefile that links them under
+          # their real names; an apt package would be the simpler route but
+          # none exists, so the install mirrors the local tool root layout.
+          tools=$RUNNER_TOOL_CACHE/vek-abi-tools
+          mkdir -p "$tools"
+          git clone --depth 1 https://github.com/lvc/abi-dumper "$tools/abi-dumper-src"
+          git clone --depth 1 https://github.com/lvc/abi-compliance-checker "$tools/abi-compliance-checker-src"
+          make -C "$tools/abi-dumper-src" install PREFIX="$tools"
+          make -C "$tools/abi-compliance-checker-src" install PREFIX="$tools"
+          echo "VEK_ABI_DUMPER=$tools/bin/abi-dumper" >> "$GITHUB_ENV"
+          echo "VEK_ABI_COMPLIANCE_CHECKER=$tools/bin/abi-compliance-checker" >> "$GITHUB_ENV"
           echo "VEK_ABI_REQUIRE_CTAGS=1" >> "$GITHUB_ENV"
       - name: Public API ABI vs v1.1.0
         run: sh scripts/check-abi-signatures.sh
