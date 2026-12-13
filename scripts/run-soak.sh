@@ -188,9 +188,10 @@ rc=0
 # would outlive the unit and fail on the fifo's 64 KiB kernel buffer.
 cap_log() {
     if [ -f "$live" ]; then
-        dd if="$live" of="$live.cut" bs=4096 count=$((live_bytes / 4096)) 2>/dev/null
-        mv -f "$live.cut" "$live"
+        dd if="$live" of="$live.cut" bs=4096 count=$((live_bytes / 4096)) 2>/dev/null || :
+        [ -f "$live.cut" ] && mv -f "$live.cut" "$live"
     fi
+    return 0
 }
 if [ "$limiter" = systemd ]; then
     # The unit caps RAM, CPU, pids and runtime, and owns its log file
@@ -238,8 +239,8 @@ if [ "$limiter" = systemd ]; then
     fi
     say "sandbox: $((mem_mib)) MiB RAM, swap 0, CPU ${threads}x, confirmed on the unit"
     while kill -0 "$soak_pid" 2>/dev/null; do
-        room=$(df -Pk "$run_dir" | awk 'NR == 2 { print $4 }')
-        [ "$room" -lt 4096 ] && break
+        room=$(df -Pk "$run_dir" 2>/dev/null | awk 'NR == 2 { print $4 }' || true)
+        [ -n "$room" ] && [ "$room" -lt 4096 ] && break
         cap_log
         sleep 5
     done
@@ -250,7 +251,9 @@ if [ "$limiter" = systemd ]; then
         cap_log
         sleep 10
     done
-    wait "$soak_pid" 2>/dev/null
+    # Once the unit is inactive the client has nothing left to wait on.
+    wait "$soak_pid" 2>/dev/null ||
+        kill -KILL "$soak_pid" 2>/dev/null || :
     # A systemd-run client the caller's teardown killed leaves no window,
     # so it is collected from the unit's own file. systemd keeps a relative
     # StandardOutput=file under the unit's working directory.
@@ -317,16 +320,21 @@ if [ "$copied" -gt 0 ] && "$make_bin" fuzz/build/repro > "$run_dir/repro-build.l
 fi
 
 # 6. Close the window and collect libFuzzer's own per-job logs, wherever
-#    the run happened to start.
+#    the run happened to start. Artifact tidying is best effort: it may not
+#    turn a run whose fuzzer finished its own time into anything else.
 if [ -f "$live" ]; then
-    if ! gzip -c "$live" > "$run_dir/live.log.gz"; then
+    if gzip -c "$live" > "$run_dir/live.log.gz" 2>/dev/null; then
+        rm -f "$live"
+    else
         mv -f "$live" "$run_dir/live.log"
     fi
-    rm -f "$live" "$run_dir"/live.log.cut
+    rm -f "$run_dir"/live.log.cut || :
 fi
 for joblog in "$run_dir"/fuzz-*.log "$ROOT"/fuzz-*.log; do
-    [ -f "$joblog" ] && gzip -c "$joblog" > "$joblog.gz" && rm -f "$joblog"
-done
+    if [ -f "$joblog" ] && gzip -c "$joblog" > "$joblog.gz" 2>/dev/null; then
+        rm -f "$joblog"
+    fi
+done || :
 say "artifacts in $run_dir"
 [ "$rc" -eq 0 ] && exit 0
 exit 3
