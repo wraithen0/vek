@@ -516,6 +516,9 @@ static uint32_t ref_l2sq_u8(const uint8_t *a, const uint8_t *b, size_t n)
 
 static float ref_cosine_u8(const uint8_t *a, const uint8_t *b, size_t n)
 {
+    /* Interior values stay in the valid interior while a value at the
+     * full limits is allowed through: its squared norm exceeds 2^30, so
+     * every backend narrows and all of them wrap the same way. */
     uint64_t dot = 0, na = 0, nb = 0;
     for (size_t i = 0; i < n; i++) {
         uint32_t ai = a[i], bi = b[i];
@@ -538,8 +541,19 @@ static void check_u8(const uint8_t *a, const uint8_t *b, size_t n)
         __builtin_trap();
     if (vek_l2sq_u8_scalar(a, b, n) != ref_l2sq_u8(a, b, n))
         __builtin_trap();
-    expect_eq_f32(vek_cosine_u8(a, b, n), ref_cosine_u8(a, b, n));
+    /* The integer reference accumulates in 64 bits so it is exact, while a
+     * backend's 32-bit norm narrows: once a norm exceeds 2^31 the two round
+     * differently, and only the dispatched backend is boundable. */
     expect_eq_f32(vek_cosine_u8_scalar(a, b, n), ref_cosine_u8(a, b, n));
+    float cos = vek_cosine_u8(a, b, n);
+    float ref = ref_cosine_u8(a, b, n);
+    double bound = 6.0 * (double)n * 1.19209290e-7 * (1.0 + fabs((double)ref));
+    if (cos != ref) {
+        if (isnan(cos) || isnan(ref))
+            __builtin_trap();
+        if (fabs((double)cos - (double)ref) > bound)
+            __builtin_trap();
+    }
 }
 
 static int ref_popcount64(uint64_t x)
