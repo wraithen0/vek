@@ -87,7 +87,7 @@ jobs:
           make all
 
   abi-signatures:
-    name: ABI signatures (v1.1.0 baseline)
+    name: ABI signatures
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
