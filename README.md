@@ -249,13 +249,24 @@ make test
 # int8 dot at n = 1e6. test_kernels and test_backends cover the rest.
 ```
 
+CI runs the suite on Linux x86_64 (GCC and Clang), Linux ARM64, macOS and Windows (MSVC), plus four more gates:
+
+| Gate | Command | What it proves |
+|---|---|---|
+| Sanitizers | `make asan`, `make ubsan` | No memory or UB fault on either architecture |
+| Differential | `make test` (test_diff) | Every backend matches the scalar reference across the full length range |
+| ABI | `make abi-check`, `make abi-signatures` | Every v1.1.0 caller still links: exported symbols, then DWARF signatures on x86_64 and aarch64 |
+| Fuzz | `make fuzz` | libFuzzer wastes 20 s per run against an exact-f64 oracle (`fuzz/fuzz_kernels.c`), and `make soak` is the same harness under a bounded 24-hour run |
+
+The fuzz harness is a gate, not a formality: it compares each kernel against an independent reference and reports how many inputs it actually judged, so an oracle that skips everything fails the run instead of passing silently.
+
 ## Platform Support
 
 | Platform | Status | CI |
-|----------|--------|-----|
-| Linux x86_64 | ✅ | Ubuntu 22.04 (GCC, Clang) |
-| macOS x86_64 | ✅ | macOS 14 (Clang) |
-| macOS ARM64 | ✅ | macOS 14 (Clang) |
+|---|---|---|
+| Linux x86_64 | ✅ | Ubuntu 22.04 + 24.04 (GCC, Clang), ASan/UBSan, fuzz |
+| Linux ARM64 | ✅ | Ubuntu 24.04 ARM (GCC), ASan/UBSan, fuzz |
+| macOS ARM64 | ✅ | macOS (Clang) |
 | Windows x86_64 | ✅ | Windows 2022 (MSVC) |
 
 ## Roadmap
@@ -270,7 +281,8 @@ make test
 - [x] v0.8 — Thread-safe atomic init, NEON b1 ops
 - [x] v1.0 — Stable API, published benchmarks, full docs
 - [x] v1.1 — Compensated summation, AVX-512 masked loads, f16/bf16 support, Windows CI
-- [ ] v1.2 — Package manager support (PyPI, crates.io, npm)
+- [x] v1.2 — ARM64 and MSVC builds in CI, signature-checked ABI against v1.1.0, differential fuzzing with a 24-hour soak
+- [ ] _next_ — Package manager support (PyPI, crates.io, npm)
 
 ## License
 
