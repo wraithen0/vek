@@ -106,11 +106,13 @@ jobs:
           # their real names; an apt package would be the simpler route but
           # none exists, so the install mirrors the local tool root layout.
           tools=$RUNNER_TOOL_CACHE/vek-abi-tools
-          mkdir -p "$tools"
+          mkdir -p "$tools" "$tools/bin"
           git clone --depth 1 https://github.com/lvc/abi-dumper "$tools/abi-dumper-src"
           git clone --depth 1 https://github.com/lvc/abi-compliance-checker "$tools/abi-compliance-checker-src"
-          make -C "$tools/abi-dumper-src" install PREFIX="$tools"
-          make -C "$tools/abi-compliance-checker-src" install PREFIX="$tools"
+          # The upstream Makefiles spell the variable lowercase `prefix` and
+          # refuse any prefix that is not writable: the runner owns them.
+          make -C "$tools/abi-dumper-src" install prefix="$tools"
+          make -C "$tools/abi-compliance-checker-src" install prefix="$tools"
           echo "VEK_ABI_DUMPER=$tools/bin/abi-dumper" >> "$GITHUB_ENV"
           echo "VEK_ABI_COMPLIANCE_CHECKER=$tools/bin/abi-compliance-checker" >> "$GITHUB_ENV"
           echo "VEK_ABI_REQUIRE_CTAGS=1" >> "$GITHUB_ENV"

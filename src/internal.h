@@ -9,6 +9,12 @@
 #include <stdint.h>
 #include <math.h>
 
+/* MSVC has no stdalign.h. Param naming avoids the MSVC keyword spellings (C11's
+ * alignas maps onto __declspec(align)). */
+#if defined(_MSC_VER) && !defined(alignas)
+#  define alignas(alignment) __declspec(align(alignment))
+#endif
+
 static inline int vek_popcount64(uint64_t x)
 {
 #if defined(__GNUC__) || defined(__clang__)
