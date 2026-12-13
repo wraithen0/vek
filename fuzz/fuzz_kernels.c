@@ -541,19 +541,19 @@ static void check_u8(const uint8_t *a, const uint8_t *b, size_t n)
         __builtin_trap();
     if (vek_l2sq_u8_scalar(a, b, n) != ref_l2sq_u8(a, b, n))
         __builtin_trap();
-    /* The integer reference accumulates in 64 bits so it is exact, while a
-     * backend's 32-bit norm narrows: once a norm exceeds 2^31 the two round
-     * differently, and only the dispatched backend is boundable. */
-    expect_eq_f32(vek_cosine_u8_scalar(a, b, n), ref_cosine_u8(a, b, n));
-    float cos = vek_cosine_u8(a, b, n);
+    /* The integer reference accumulates in 64 bits; a backend's f32 recipe
+     * rounds three times and its 32-bit norms narrow. Two f32 kernels built
+     * from identical integer inputs therefore differ from the reference and
+     * from each other by a few eps at worst, one rounding per operation. */
     float ref = ref_cosine_u8(a, b, n);
-    double bound = 6.0 * (double)n * 1.19209290e-7 * (1.0 + fabs((double)ref));
-    if (cos != ref) {
-        if (isnan(cos) || isnan(ref))
-            __builtin_trap();
-        if (fabs((double)cos - (double)ref) > bound)
-            __builtin_trap();
-    }
+    float got = vek_cosine_u8(a, b, n);
+    float scalar = vek_cosine_u8_scalar(a, b, n);
+    double bound = 6.0 * 1.19209290e-7 * (1.0 + fabs((double)ref));
+    if (isnan(got) || isnan(scalar) || isnan(ref))
+        __builtin_trap();
+    if (fabs((double)got - (double)ref) > bound ||
+        fabs((double)scalar - (double)ref) > bound)
+        __builtin_trap();
 }
 
 static int ref_popcount64(uint64_t x)
