@@ -528,7 +528,9 @@ static float ref_cosine_u8(const uint8_t *a, const uint8_t *b, size_t n)
     }
     if (na == 0 || nb == 0)
         return 0.0f;
-    return (float)dot / (sqrtf((float)na) * sqrtf((float)nb));
+    /* The integer product reaches 1e19 and floats to infinity before it
+     * is narrowed; the quotient restates the same ratio. */
+    return (float)dot / sqrtf((float)na) / sqrtf((float)nb);
 }
 
 static void check_u8(const uint8_t *a, const uint8_t *b, size_t n)
